@@ -7,8 +7,10 @@
 <style>
 *{box-sizing:border-box}html{background:black;color:#fafafa;color-scheme:dark;font:14px system-ui,sans-serif}body{max-width:980px;margin:auto;padding:0 7px 110px}button,input,select,a{font:inherit;color:inherit;background:none;border:none;padding:9px 6px;cursor:pointer}header,nav,#bar,.marks{display:flex;align-items:center;gap:4px}header{position:sticky;top:0;background:black;padding:calc(6px + env(safe-area-inset-top)) 3px 8px}h1{font-size:22px;margin:0 auto 0 2px}main{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:7px}.card{border:1px solid #969696;border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;overflow-wrap:anywhere}.card[hidden]{display:none}.card strong{font-size:clamp(15px,4vw,19px);line-height:1.4}.place{color:#baf2bf;font-weight:650;line-height:1.46;font-size:13px;margin:6px 0 10px}.desc{font-size:13px;color:#ddd;line-height:1.65}nav{position:fixed;bottom:0;left:0;right:0;margin:auto;max-width:980px;background:black;border-top:1px solid #333;padding:8px 0 calc(6px + env(safe-area-inset-bottom))}nav button{flex:1;font-size:12px;color:#aaa;white-space:nowrap;padding:12px 0}nav .on{color:white;text-decoration:underline;text-underline-offset:8px;font-weight:bold}dialog{width:min(94%,440px);border:1px solid #777;border-radius:16px;background:#111;padding:16px;max-height:85dvh}dialog::backdrop{background:#000c}dialog button,dialog a,input,select,#bar button{border:1px solid #666;border-radius:10px;padding:11px;margin:4px 0}input,select,dialog a{display:block;width:100%;font-size:16px;margin-bottom:12px}dialog a{text-align:center;text-decoration:none}.marks>*{flex:1}[aria-pressed=true]{color:black;background:#baf2bf}h2{font-size:18px;margin:8px 0 18px;overflow-wrap:anywhere}p,dd{line-height:1.65}dt,small,footer{color:#aaa}dd{margin:2px 0 12px}#close{float:right;margin:0 0 10px 8px;padding:6px 10px}footer{text-align:center;margin:24px 0;font-size:11px}#bar{flex-wrap:wrap}#bar input{width:auto}button:active{background:#333;color:white}@media(min-width:720px){main{grid-template-columns:repeat(var(--wide,3),minmax(0,1fr))}.card{padding:18px}}@media(max-width:355px){.card{padding:9px}.place,.desc{font-size:12px}nav button{font-size:11px}}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:10px}.tags span{background:#232323;color:#ddd;border-radius:6px;padding:3px 6px;font-size:11px}.hideOpt{display:flex;align-items:center;gap:10px;padding:9px 0}.hideOpt input{width:20px;height:20px;margin:0;accent-color:#baf2bf}
-</style>
-<header><h1>展示会情報</h1><button onclick="filterBox(true)">検索</button><button onclick="filterBox(false)">絞り込み</button></header><div id="bar"></div><main></main><p id="empty" hidden></p><footer>関東1都6県　／　2026.12.15 時点の試作データ</footer><nav></nav>
+
+[hidden]{display:none!important}#switch{display:flex;margin-bottom:10px;border-bottom:1px solid #555}#switch button{flex:1;font-weight:700;font-size:16px}#switch [aria-selected=true]{color:#baf2bf;border-bottom:3px solid}#arch{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px}.building{overflow:hidden;padding:0 0 10px}.building strong,.building .place,.building .tags{padding:0 9px}.pic{display:block;background-image:url(arch.webp);background-repeat:no-repeat;background-color:#333;width:100%;margin-bottom:9px;text-align:right}.pic small{background:#111b;color:white;padding:2px 5px;font-size:10px}.hero{clear:both}.hero .pic{border-radius:10px;overflow:hidden}.spec{display:grid;grid-template-columns:4em 1fr}.spec>*{padding:8px 0;border-bottom:1px solid #444;margin:0}.focus{border:1px solid #999;border-radius:14px;padding:14px;line-height:1.7}.focus b{color:#baf2bf}.focus h3{margin:5px 0}.focus svg{display:block;margin-top:10px;width:100%}.marks a:last-child{background:#baf2bf;color:black}textarea,#myphoto img{width:100%;border-radius:10px}textarea{padding:10px;min-height:100px;font-size:16px}#map{height:52vh;isolation:isolate;background:#222;margin:10px 0}.spot{display:block;width:100%;text-align:left;border-bottom:1px solid #555;padding:13px 4px}.leaflet-popup-content .spot{color:black}header,nav{z-index:10}@media(min-width:720px){#arch{grid-template-columns:repeat(var(--wide,3),minmax(0,1fr))}}
+</style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<header><h1>展示会情報</h1><button onclick="filterBox(true)">検索</button><button onclick="filterBox(false)">絞り込み</button></header><div id="switch"></div><div id="bar"></div><main></main><div id="arch" hidden></div><div id="atlas" hidden><small id="legend"></small><div id="map"></div><div id="spots"></div></div><p id="empty" hidden></p><footer>関東1都6県　／　2026.12.15 時点の試作データ・建築画像は生成イメージ</footer><nav></nav>
 <dialog><button id="close" onclick="dlg.close()">閉じる</button><section></section></dialog>
 <script>
 const rows=`東京|国立新美術館|少女漫画・インフィニティ　萩尾望都×山岸凉子×大和和紀 三人展|少女漫画・インフィニティ|1028|0208|www.nact.jp/exhibition_special/2026/shojomanga/|漫画|ffd3dc 7b1243
@@ -76,7 +78,7 @@ const tags=['漫画 原画','映像 立体','建築 文学 暮らし','郵便 �
 const categories=[...new Set(groups)]
 function chips(i){return '<span class="tags">'+[groups[i],...tags[i]].map(x=>'<span>'+x+'</span>').join('')+'</span>'}
 function settings(){
- show('<h2>表示列数</h2>'+[1,2,3].map(n=>'<button onclick="state.cols='+n+';save();render();dlg.close()">'+n+'列</button>').join(' ')+'<h2>非表示にするジャンル</h2><small>ホームとカレンダーに反映します。行きたい・訪問済みには残ります。</small>'+categories.map((g,i)=>'<label class="hideOpt"><input type="checkbox" '+((state.excluded||[]).includes(g)?'checked':'')+' onchange="exclude('+i+',this.checked)">'+g+'</label>').join('')+'<button onclick="state.excluded=[];save();render();settings()">すべて表示</button><p>展示会情報 v0.2.0</p><small>2026年12月15日時点の15件。設定と記録はこのブラウザに保存します。</small>')
+ show('<h2>表示列数</h2>'+[1,2,3].map(n=>'<button onclick="state.cols='+n+';save();render();dlg.close()">'+n+'列</button>').join(' ')+'<h2>非表示にするジャンル</h2><small>ホームとカレンダーに反映します。行きたい・訪問済みには残ります。</small>'+categories.map((g,i)=>'<label class="hideOpt"><input type="checkbox" '+((state.excluded||[]).includes(g)?'checked':'')+' onchange="exclude('+i+',this.checked)">'+g+'</label>').join('')+'<button onclick="state.excluded=[];save();render();settings()">すべて表示</button><p>展示会情報 v0.3.0</p><small>2026年12月15日時点の展示15件と建築物6件。建築画像は実物と異なる生成イメージです。設定と記録はこのブラウザに保存します。</small>')
 }
 function exclude(i,on){const set=new Set(state.excluded||[]);if(on)set.add(categories[i]);else set.delete(categories[i]);state.excluded=[...set];save();render()}
 const cards=[]
@@ -97,12 +99,96 @@ function detail(i){
  show('<small>'+a+'　/　'+groups[i]+'</small><h2>'+t+'</h2><div class="summary">'+notes[i]+'<br><br><div><strong>'+v+'</strong><br>'+date(s).replaceAll('-','.')+' 〜<br>'+date(e,true).replaceAll('-','.')+'</div></div>'+'<div class="marks">'+marks+'</div><dl>'+fields+'</dl>'+link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v+' '+a+(i===12?' 元麻布':'')),'地図で会場を見る','map')+official(i)+'<small>開館時間や料金の変更、最終入場は公式サイトでご確認ください。'+warn+'</small>')
 }
 function toggle(i,k){let t=rows[i][2];state[t]=state[t]==k?0:k;save();render();detail(i)}
-function filterBox(f){let sel=(i,val)=>'<select>'+['',...new Set(i===7?[...categories,...tags.flat()]:rows.map(r=>r[i]))].map(x=>'<option value="'+x+'" '+(val==x?'selected':'')+'>'+(x||'すべて')+'</option>').join('')+'</select>';show('<h2>検索・絞り込み</h2><form>展覧会・会場名・タグ<input type=search placeholder="森美術館、工芸など">地域'+sel(0,area)+'ジャンル・タグ'+sel(7,genre)+'<button>この条件で表示</button> <button type=button onclick="clearFilters()">解除</button></form>');$('form input').value=q;$('form').onsubmit=e=>{e.preventDefault();let b=e.target.elements;q=b[0].value.trim().toLowerCase();area=b[1].value;genre=b[2].value;dlg.close();render();scrollTo(0,0)};if(f)$('form input').focus()}
+function filterBox(f){if(mode)return archFilter();let sel=(i,val)=>'<select>'+['',...new Set(i===7?[...categories,...tags.flat()]:rows.map(r=>r[i]))].map(x=>'<option value="'+x+'" '+(val==x?'selected':'')+'>'+(x||'すべて')+'</option>').join('')+'</select>';show('<h2>検索・絞り込み</h2><form>展覧会・会場名・タグ<input type=search placeholder="森美術館、工芸など">地域'+sel(0,area)+'ジャンル・タグ'+sel(7,genre)+'<button>この条件で表示</button> <button type=button onclick="clearFilters()">解除</button></form>');$('form input').value=q;$('form').onsubmit=e=>{e.preventDefault();let b=e.target.elements;q=b[0].value.trim().toLowerCase();area=b[1].value;genre=b[2].value;dlg.close();render();scrollTo(0,0)};if(f)$('form input').focus()}
 function clearFilters(){false;q=area=genre=day='';dlg.close();render()}
-function go(i){if(i==4){settings();return}tab=i;day='';render();scrollTo(0,0)}
+function go(i){if(i==4){settings();return}if(i===1)mode=0;else if(mode===2)mode=1;tab=i;day='';render();scrollTo(0,0)}
+const B=[
+['ホキ美術館','千葉・千葉市緑区','片持ち 鋼板構造','日建設計','2010年8月','大林組','地上1階・地下2階','約30mの跳ね出し','1階の展示室は鋼板でできた筒状の構造です。下の壁が途切れてから先端まで約30m。展示室そのものが大きな梁として働きます。','www.hoki-museum.jp/about/',35.522,140.271],
+['国立新美術館','東京・六本木','美術館 ガラス','黒川紀章・日本設計','2006年','','','波を描くガラスの壁','正面のガラス面を斜めから眺めると、縦材と水平のルーバーが波の形を浮かび上がらせます。','www.nact.jp/introduce/about.html',35.6653,139.7264],
+['21_21 DESIGN SIGHT','東京・六本木','鋼板屋根 デザイン','安藤忠雄','2007年3月','竹中・大成建設工事共同企業体','','一枚の鉄板が折りなす屋根','長さ約50mの鉄板を折り曲げた屋根が地面に向かって伸びます。低い輪郭と地下の展示空間を比べてみてください。','www.2121designsight.jp/',35.667,139.7304],
+['国立代々木競技場','東京・渋谷区','吊り屋根 競技場','丹下健三','1964年','','','第一体育館の吊り屋根','2本の主柱の間に渡した長さ約280mの主ケーブルが屋根を支えます。吊り橋の仕組みで視界を遮る柱のない空間をつくりました。','www.jpnsport.go.jp/yoyogi/',35.6676,139.7001],
+['角川武蔵野ミュージアム','埼玉・所沢市','石材 文化施設','隈研吾','2020年4月','','','巨大な岩に見える外壁','外壁の仕上げは花崗岩です。遠くではひとつの岩に見えますが、近づくと石の継ぎ目が見えます。面の傾きによる光の違いにも注目です。','kadcul.com/',35.7977,139.5079],
+['東京国際フォーラム','東京・有楽町','鉄骨 ガラス','ラファエル・ヴィニオリ建築士事務所、構造設計集団','1996年5月','大林組・鹿島建設ほか共同施工','ガラス棟 地上7階・地下3階','船底のような屋根架構','ガラス棟の吹き抜けから屋根を見上げると、船の骨組みのように鉄骨が並びます。両端に向かって変わる部材の長さを追ってみてください。','www.t-i-forum.co.jp/',35.6768,139.764]]
+let mode=0,aq='',bt='',map,pins
+const key=i=>'建築:'+B[i][0]
+function pic(i,big=false){
+ const hero=big&&i===0,x=hero?633:18+305*(i%2),y=hero?100:194+324*Math.floor(i/2),w=hero?615:285,h=hero?358:177
+ return '<span class="pic" style="aspect-ratio:'+w+'/'+h+';background-size:'+125400/w+'% auto;background-position:'+100*x/(1254-w)+'% '+100*y/(1254-h)+'%"><small>生成イメージ</small></span>'
+}
+function switchView(n){mode=n;tab=0;day='';render();scrollTo(0,0)}
+function archFilter(){
+ show('<h2>建築物を探す</h2><form>建築名・地域・設計者<input type=search>構造・分類<select><option value="">すべて</option>'+[...new Set(B.flatMap(x=>x[2].split(' ')))].map(x=>'<option>'+x+'</option>').join('')+'</select><button>表示する</button><button type=button onclick="clearArch()">解除</button></form>')
+ $('form input').value=aq;$('form select').value=bt
+ $('form').onsubmit=e=>{e.preventDefault();aq=$('form input').value.trim().toLowerCase();bt=$('form select').value;dlg.close();render();scrollTo(0,0)}
+}
+function clearArch(){aq=bt='';dlg.close();render()}
+function badges(i){return '<span class="tags">'+B[i][2].split(' ').map(x=>'<span>'+x+'</span>').join('')+'</span>'}
+function arch(){
+ const found=B.map((x,i)=>i).filter(i=>(!tab||state[key(i)]===tab)&&(!bt||B[i][2].split(' ').includes(bt))&&B[i].slice(0,9).join(' ').toLowerCase().includes(aq))
+ bar.innerHTML=(bt||aq?'<button onclick="clearArch()">絞り込み解除 ×</button>':'')+(tab||bt||aq?found.length+'件':'')
+ if(mode===2)return drawMap(found)
+ $('#arch').innerHTML=found.map(i=>'<button class="card building" onclick="building('+i+')">'+pic(i)+'<strong>'+B[i][0]+'</strong><span class="place">'+B[i][1]+'</span>'+badges(i)+'</button>').join('')||'<p>該当する建築物はありません。</p>'
+}
+function markB(i,k){state[key(i)]=state[key(i)]===k?0:k;save();render();building(i)}
+function building(i){
+ const [n,c,t,d,y,b,f,h,s,u]=B[i]
+ const fields=[['設計',d],['施工',b],['竣工',y],['階数',f]].filter(r=>r[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')
+ const diagram=i===0?'<svg viewBox="0 0 320 106" aria-label="片持ちの模式図"><path stroke="#baf2bf" fill="none" d="M98 29V14H298V29"/><text fill="white" x="169" y="11" font-size="11">約30m</text><path fill="#baf2bf" d="M15 32H298V58H15Z"/><text x="149" y="49" font-size="12">展示室</text><path fill="#888" d="M15 58H98V87H15Z"/><text x="34" y="77" font-size="12">支持部</text><text x="120" y="96" fill="#aaa" font-size="10">片持ちの模式図・縮尺なし</text></svg>':''
+ const events=rows.map((r,j)=>r[1]===n?'<button onclick="detail('+j+')">'+r[2]+' ›</button>':'').join('')
+ show('<small>建築物詳細</small><div class="hero">'+pic(i,true)+'</div><h2>'+n+'</h2><div class="place">'+c+'</div>'+badges(i)+'<dl class="spec">'+fields+'</dl><div class="focus"><b>構造の見どころ</b><h3>'+h+'</h3>'+s+diagram+'</div><div class="marks">'+link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(n+' '+c),'地図で見る')+link('https://'+u,'公式サイト')+'</div>'+(i===0?link('https://www.obayashi.co.jp/works/detail/work_1746.html','施工資料'):'')+'<div class="marks">'+[2,3].map(k=>'<button aria-pressed="'+(state[key(i)]===k)+'" onclick="markB('+i+','+k+')">'+(k===2?'行きたい':'訪問済み')+'</button>').join('')+'</div>'+(events?'<h3>この施設の展示会</h3>'+events:'')+'<h3>訪問メモ</h3><textarea placeholder="現地で気づいたこと"></textarea><small id="memoStatus"></small><h3>訪問写真（1枚・端末内保存）</h3><input type=file accept="image/*" onchange="changePhoto('+i+',this.files[0])"><div id="myphoto"></div>')
+ dlg.scrollTop=0
+ const memo=$('textarea'),k='memo:'+n
+ memo.value=state[k]||''
+ memo.oninput=()=>{state[k]=memo.value;save();$('#memoStatus').textContent=warn||'端末に保存済み'}
+ changePhoto(i)
+}
+let photoURL
+function changePhoto(i,file){
+ const el=$('#myphoto')
+ if(file===null&&!confirm('訪問写真を削除しますか？'))return
+ if(file&&!/^image\/(jpeg|png|webp|heic|heif|avif|gif)$/.test(file.type)){el.textContent='JPEGやPNGを選んでください';return}
+ const fail=()=>el.textContent='写真を保存できません'
+ try{const req=indexedDB.open('exhibition-photo',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('photos')
+ req.onerror=fail
+ req.onsuccess=()=>{const db=req.result,tx=db.transaction('photos',file===undefined?'readonly':'readwrite'),st=tx.objectStore('photos')
+ if(file)st.put(file,key(i));else if(file===null)st.delete(key(i))
+ const op=st.get(key(i))
+ tx.oncomplete=()=>{db.close();if(!el.isConnected)return
+ if(photoURL)URL.revokeObjectURL(photoURL)
+ el.innerHTML=op.result?'<img alt="訪問写真" src="'+(photoURL=URL.createObjectURL(op.result))+'"><button onclick="changePhoto('+i+',null)">写真を削除</button>':''}
+ tx.onabort=fail}
+ }catch{fail()}
+}
+
+let lib
+async function drawMap(ids){
+ const points=ids.map(i=>[B[i].slice(10),B[i][0],'building('+i+')',true])
+ const coords=[[35.6653,139.7264],[35.6605,139.7292],[35.667,139.7304],[35.679,139.491],[35.608,140.124],[36.299,139.073],[35.87,139.644],[35.457,139.63],[36.366,140.469],[36.565,139.869],[35.685,139.773],[35.7977,139.5079],[35.652,139.727],[35.66,139.7],[35.667,139.7304]]
+ if(!aq&&!bt)rows.forEach((r,i)=>{if(!(state.excluded||[]).includes(groups[i]))points.push([coords[i],r[2],'detail('+i+')',false])})
+ const spots=new Map()
+ for(const [p,n,fn,b] of points){
+ if(!spots.has(String(p)))spots.set(String(p),{p,b,html:''})
+ spots.get(String(p)).html+='<button class="spot" onclick="'+fn+'">'+(b?'建築':'展示')+' ｜ '+n+'</button>'
+ }
+ $('#spots').innerHTML=[...spots.values()].map(x=>x.html).join('')||'該当なし'
+ $('#legend').textContent='緑：建築物（展示併設含む）　橙：展示会 ／ 位置は目安'
+ try{
+ if(!lib)lib=new Promise((ok,no)=>{let script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.onload=ok;script.onerror=no;document.head.append(script)})
+ await lib
+ if(mode!==2)return
+ if(!map){map=L.map('map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);pins=L.layerGroup().addTo(map)}
+ map.invalidateSize();pins.clearLayers()
+ for(const {p,html,b} of spots.values())L.circleMarker(p,{radius:9,color:'#111',fillColor:b?'#86ffa3':'#ff9547',fillOpacity:1}).bindPopup(html).addTo(pins)
+ if(spots.size)map.fitBounds([...spots.values()].map(x=>x.p),{padding:[24,24],maxZoom:15});else map.setView([35.68,139.76],10)
+ }catch{$('#legend').textContent='地図を読み込めません。下の一覧から詳細を開けます。';lib=null}
+}
 function render(){
 if([1,2,3].includes(+state.cols))for(let k of ['--cols','--wide'])document.body.style.setProperty(k,state.cols)
 nav.innerHTML=['ホーム','カレンダー','行きたい','訪問済み','設定'].map((x,i)=>'<button class="'+(tab==i?'on':'')+'" onclick="go('+i+')">'+x+'</button>').join('')
+$('#switch').innerHTML=['展示会','建築物','地図'].map((x,i)=>'<button aria-selected="'+(mode===i)+'" onclick="switchView('+i+')">'+x+'</button>').join('')
+ $('main').hidden=mode!==0;$('#arch').hidden=mode!==1;$('#atlas').hidden=mode!==2;$('#empty').hidden=true
+ if(mode)return arch()
 let list=rows.filter(([a,v,t,l,s,e,u,g],i)=>{
  const k=state[t], card=cards[i]
  card.hidden=Boolean(tab<2&&(state.excluded||[]).includes(groups[i])||tab>1&&tab!=k||area&&area!=a||genre&&genre!==groups[i]&&!tags[i].includes(genre)||q&&!(a+v+t+g+groups[i]+tags[i].join(" ")+cities[i]+notes[i]).toLowerCase().includes(q)||day&&(date(s)>day||date(e,true)<day))
