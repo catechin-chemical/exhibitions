@@ -6,6 +6,7 @@
 <title>展示会情報</title>
 <style>
 *{box-sizing:border-box}html{background:black;color:#fafafa;color-scheme:dark;font:14px system-ui,sans-serif}body{max-width:980px;margin:auto;padding:0 7px 110px}button,input,select,a{font:inherit;color:inherit;background:none;border:none;padding:9px 6px;cursor:pointer}header,nav,#bar,.marks{display:flex;align-items:center;gap:4px}header{position:sticky;top:0;background:black;padding:calc(6px + env(safe-area-inset-top)) 3px 8px}h1{font-size:22px;margin:0 auto 0 2px}main{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:7px}.card{border:1px solid #969696;border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;overflow-wrap:anywhere}.card[hidden]{display:none}.card strong{font-size:clamp(15px,4vw,19px);line-height:1.4}.place{color:#baf2bf;font-weight:650;line-height:1.46;font-size:13px;margin:6px 0 10px}.desc{font-size:13px;color:#ddd;line-height:1.65}nav{position:fixed;bottom:0;left:0;right:0;margin:auto;max-width:980px;background:black;border-top:1px solid #333;padding:8px 0 calc(6px + env(safe-area-inset-bottom))}nav button{flex:1;font-size:12px;color:#aaa;white-space:nowrap;padding:12px 0}nav .on{color:white;text-decoration:underline;text-underline-offset:8px;font-weight:bold}dialog{width:min(94%,440px);border:1px solid #777;border-radius:16px;background:#111;padding:16px;max-height:85dvh}dialog::backdrop{background:#000c}dialog button,dialog a,input,select,#bar button{border:1px solid #666;border-radius:10px;padding:11px;margin:4px 0}input,select,dialog a{display:block;width:100%;font-size:16px;margin-bottom:12px}dialog a{text-align:center;text-decoration:none}.marks>*{flex:1}[aria-pressed=true]{color:black;background:#baf2bf}h2{font-size:18px;margin:8px 0 18px;overflow-wrap:anywhere}p,dd{line-height:1.65}dt,small,footer{color:#aaa}dd{margin:2px 0 12px}#close{float:right;margin:0 0 10px 8px;padding:6px 10px}footer{text-align:center;margin:24px 0;font-size:11px}#bar{flex-wrap:wrap}#bar input{width:auto}button:active{background:#333;color:white}@media(min-width:720px){main{grid-template-columns:repeat(var(--wide,3),minmax(0,1fr))}.card{padding:18px}}@media(max-width:355px){.card{padding:9px}.place,.desc{font-size:12px}nav button{font-size:11px}}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:10px}.tags span{background:#232323;color:#ddd;border-radius:6px;padding:3px 6px;font-size:11px}.hideOpt{display:flex;align-items:center;gap:10px;padding:9px 0}.hideOpt input{width:20px;height:20px;margin:0;accent-color:#baf2bf}
 </style>
 <header><h1>展示会情報</h1><button onclick="filterBox(true)">検索</button><button onclick="filterBox(false)">絞り込み</button></header><div id="bar"></div><main></main><p id="empty" hidden></p><footer>関東1都6県　／　2026.12.15 時点の試作データ</footer><nav></nav>
 <dialog><button id="close" onclick="dlg.close()">閉じる</button><section></section></dialog>
@@ -70,12 +71,20 @@ const notes=`萩尾望都、山岸凉子、大和和紀の原画から少女漫�
 新作の油彩画や仏像、愛犬をかたどった彫刻から前川秀樹の世界をのぞく。
 舞台のライブで実際に着用した衣裳を、小道具や資料とともに間近で見る。
 奥能登で生まれた黒い焼き物。中世の古陶と、今を生きる作り手の姿を紹介する。`.split('\n')
+const groups=['エンタメ','現代美術','デザイン','美術','工芸','美術','美術','美術','現代美術','美術','工芸','美術','現代美術','エンタメ','工芸']
+const tags=['漫画 原画','映像 立体','建築 文学 暮らし','郵便 アート','陶芸 家族','西洋画 風景','版画 夫婦','コレクション 無料','絵画 抽象','日本画 風景','陶芸 個展','西洋画 体験型','油彩 彫刻','舞台 衣裳','陶芸 歴史 無料'].map(x=>x.split(' '))
+const categories=[...new Set(groups)]
+function chips(i){return '<span class="tags">'+[groups[i],...tags[i]].map(x=>'<span>'+x+'</span>').join('')+'</span>'}
+function settings(){
+ show('<h2>表示列数</h2>'+[1,2,3].map(n=>'<button onclick="state.cols='+n+';save();render();dlg.close()">'+n+'列</button>').join(' ')+'<h2>非表示にするジャンル</h2><small>ホームとカレンダーに反映します。行きたい・訪問済みには残ります。</small>'+categories.map((g,i)=>'<label class="hideOpt"><input type="checkbox" '+((state.excluded||[]).includes(g)?'checked':'')+' onchange="exclude('+i+',this.checked)">'+g+'</label>').join('')+'<button onclick="state.excluded=[];save();render();settings()">すべて表示</button><p>展示会情報 v0.2.0</p><small>2026年12月15日時点の15件。設定と記録はこのブラウザに保存します。</small>')
+}
+function exclude(i,on){const set=new Set(state.excluded||[]);if(on)set.add(categories[i]);else set.delete(categories[i]);state.excluded=[...set];save();render()}
 const cards=[]
 for(const i of [2,1,0,3,4,5,9,14,6,7,8,10,11,12,13]){
  const [a,v,t,l]=rows[i],b=document.createElement('button')
  const name=({0:'少女漫画・インフィニティ',1:'森万里子：燦燦',4:'八木一夫、その家族',6:'内間安瑆・俊子展',10:'大森礼二 作陶展',13:'あんスタ！舞台衣裳展（後期）'})[i]||l
  b.className='card'
- b.innerHTML='<strong>'+name+'</strong><span class="place">'+v+'<br>'+a+'・'+cities[i]+'</span><span class="desc">'+notes[i]+'</span>'
+ b.innerHTML='<strong>'+name+'</strong><span class="place">'+v+'<br>'+a+'・'+cities[i]+'</span><span class="desc">'+notes[i]+'</span>'+chips(i)
  b.onclick=()=>detail(i)
  cards[i]=b
  $('main').append(b)
@@ -85,23 +94,23 @@ function detail(i){
  const [a,v,t,l,s,e,u,g]=rows[i], [hours,closed,price,access]=info[i]
  const fields=[['時間',hours],['休み',closed],['料金',price],['会場',access]].filter(x=>x[1]).map(([k,x])=>'<dt>'+k+'</dt><dd>'+x+'</dd>').join('')
  const marks=[2,3].map(k=>'<button aria-pressed="'+(state[t]==k)+'" onclick="toggle('+i+','+k+')">'+(k==2?'行きたい':'訪問済み')+'</button>').join('')
- show('<small>'+a+'　/　'+g+'</small><h2>'+t+'</h2><div class="summary">'+notes[i]+'<br><br><div><strong>'+v+'</strong><br>'+date(s).replaceAll('-','.')+' 〜<br>'+date(e,true).replaceAll('-','.')+'</div></div>'+'<div class="marks">'+marks+'</div><dl>'+fields+'</dl>'+link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v+' '+a+(i===12?' 元麻布':'')),'地図で会場を見る','map')+official(i)+'<small>開館時間や料金の変更、最終入場は公式サイトでご確認ください。'+warn+'</small>')
+ show('<small>'+a+'　/　'+groups[i]+'</small><h2>'+t+'</h2><div class="summary">'+notes[i]+'<br><br><div><strong>'+v+'</strong><br>'+date(s).replaceAll('-','.')+' 〜<br>'+date(e,true).replaceAll('-','.')+'</div></div>'+'<div class="marks">'+marks+'</div><dl>'+fields+'</dl>'+link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v+' '+a+(i===12?' 元麻布':'')),'地図で会場を見る','map')+official(i)+'<small>開館時間や料金の変更、最終入場は公式サイトでご確認ください。'+warn+'</small>')
 }
 function toggle(i,k){let t=rows[i][2];state[t]=state[t]==k?0:k;save();render();detail(i)}
-function filterBox(f){let sel=(i,val)=>'<select>'+['',...new Set(rows.map(r=>r[i]))].map(x=>'<option value="'+x+'" '+(val==x?'selected':'')+'>'+(x||'すべて')+'</option>').join('')+'</select>';show('<h2>検索・絞り込み</h2><form>展覧会・会場名<input type=search placeholder="森美術館、工芸など">地域'+sel(0,area)+'ジャンル'+sel(7,genre)+'<button>この条件で表示</button> <button type=button onclick="clearFilters()">解除</button></form>');$('form input').value=q;$('form').onsubmit=e=>{e.preventDefault();let b=e.target.elements;q=b[0].value.trim().toLowerCase();area=b[1].value;genre=b[2].value;dlg.close();render();scrollTo(0,0)};if(f)$('form input').focus()}
+function filterBox(f){let sel=(i,val)=>'<select>'+['',...new Set(i===7?[...categories,...tags.flat()]:rows.map(r=>r[i]))].map(x=>'<option value="'+x+'" '+(val==x?'selected':'')+'>'+(x||'すべて')+'</option>').join('')+'</select>';show('<h2>検索・絞り込み</h2><form>展覧会・会場名・タグ<input type=search placeholder="森美術館、工芸など">地域'+sel(0,area)+'ジャンル・タグ'+sel(7,genre)+'<button>この条件で表示</button> <button type=button onclick="clearFilters()">解除</button></form>');$('form input').value=q;$('form').onsubmit=e=>{e.preventDefault();let b=e.target.elements;q=b[0].value.trim().toLowerCase();area=b[1].value;genre=b[2].value;dlg.close();render();scrollTo(0,0)};if(f)$('form input').focus()}
 function clearFilters(){false;q=area=genre=day='';dlg.close();render()}
-function go(i){if(i==4){show('<h2>表示列数</h2>'+[1,2,3].map(n=>'<button onclick="state.cols='+n+';save();render();dlg.close()">'+n+'列</button>').join(' ')+'<p>展示会情報 v0.1.1<br>関東1都6県・15件</p><small>2026年12月15日時点の固定データ。行きたい・訪問済みの記録はこのブラウザに保存します。</small>');return}tab=i;day='';render();scrollTo(0,0)}
+function go(i){if(i==4){settings();return}tab=i;day='';render();scrollTo(0,0)}
 function render(){
 if([1,2,3].includes(+state.cols))for(let k of ['--cols','--wide'])document.body.style.setProperty(k,state.cols)
 nav.innerHTML=['ホーム','カレンダー','行きたい','訪問済み','設定'].map((x,i)=>'<button class="'+(tab==i?'on':'')+'" onclick="go('+i+')">'+x+'</button>').join('')
 let list=rows.filter(([a,v,t,l,s,e,u,g],i)=>{
  const k=state[t], card=cards[i]
- card.hidden=Boolean(tab>1&&tab!=k||area&&area!=a||genre&&genre!=g||q&&!(a+v+t+g+cities[i]+notes[i]).toLowerCase().includes(q)||day&&(date(s)>day||date(e,true)<day))
+ card.hidden=Boolean(tab<2&&(state.excluded||[]).includes(groups[i])||tab>1&&tab!=k||area&&area!=a||genre&&genre!==groups[i]&&!tags[i].includes(genre)||q&&!(a+v+t+g+groups[i]+tags[i].join(" ")+cities[i]+notes[i]).toLowerCase().includes(q)||day&&(date(s)>day||date(e,true)<day))
 
 
  return !card.hidden
 })
-bar.innerHTML=(tab==1?'<input aria-label="会期で絞り込み" type=date value="'+day+'" onchange="day=this.value;render()"><small>会期内（休館日を含む）</small>':'')+(area||genre||q?'<button onclick="clearFilters()">絞り込み解除 ×</button>':'')+(tab||area||genre||q?list.length+'件':'')
+bar.innerHTML=(tab<2&&state.excluded?.length?'<button onclick="settings()">非表示 '+state.excluded.length+'ジャンル</button>':'')+(tab==1?'<input aria-label="会期で絞り込み" type=date value="'+day+'" onchange="day=this.value;render()"><small>会期内（休館日を含む）</small>':'')+(area||genre||q?'<button onclick="clearFilters()">絞り込み解除 ×</button>':'')+(tab||area||genre||q?list.length+'件':'')
 $('#empty').hidden=list.length>0
 $('#empty').textContent=tab>1&&!area&&!genre&&!q?'気になる展示をホームから登録できます。':'条件に合う展示がありません。'
 }
