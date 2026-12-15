@@ -1,0 +1,104 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>展示会情報</title>
+<style>
+*{box-sizing:border-box}html{background:black;color:#fafafa;color-scheme:dark;font:14px system-ui,sans-serif}body{max-width:980px;margin:auto;padding:0 7px 110px}button,input,select,a{font:inherit;color:inherit;background:none;border:none;padding:9px 6px;cursor:pointer}header,nav,#bar,.marks{display:flex;align-items:center;gap:4px}header{position:sticky;top:0;background:black;padding:calc(6px + env(safe-area-inset-top)) 3px 8px}h1{font-size:22px;margin:0 auto 0 2px}main{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:7px}.card{border:1px solid #969696;border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;overflow-wrap:anywhere}.card[hidden]{display:none}.card strong{font-size:clamp(15px,4vw,19px);line-height:1.4}.place{color:#baf2bf;font-weight:650;line-height:1.46;font-size:13px;margin:6px 0 10px}.desc{font-size:13px;color:#ddd;line-height:1.65}nav{position:fixed;bottom:0;left:0;right:0;margin:auto;max-width:980px;background:black;border-top:1px solid #333;padding:8px 0 calc(6px + env(safe-area-inset-bottom))}nav button{flex:1;font-size:12px;color:#aaa;white-space:nowrap;padding:12px 0}nav .on{color:white;text-decoration:underline;text-underline-offset:8px;font-weight:bold}dialog{width:min(94%,440px);border:1px solid #777;border-radius:16px;background:#111;padding:16px;max-height:85dvh}dialog::backdrop{background:#000c}dialog button,dialog a,input,select,#bar button{border:1px solid #666;border-radius:10px;padding:11px;margin:4px 0}input,select,dialog a{display:block;width:100%;font-size:16px;margin-bottom:12px}dialog a{text-align:center;text-decoration:none}.marks>*{flex:1}[aria-pressed=true]{color:black;background:#baf2bf}h2{font-size:18px;margin:8px 0 18px;overflow-wrap:anywhere}p,dd{line-height:1.65}dt,small,footer{color:#aaa}dd{margin:2px 0 12px}#close{float:right;margin:0 0 10px 8px;padding:6px 10px}footer{text-align:center;margin:24px 0;font-size:11px}#bar{flex-wrap:wrap}#bar input{width:auto}button:active{background:#333;color:white}@media(min-width:720px){main{grid-template-columns:repeat(var(--wide,3),minmax(0,1fr))}.card{padding:18px}}@media(max-width:355px){.card{padding:9px}.place,.desc{font-size:12px}nav button{font-size:11px}}
+</style>
+<header><h1>展示会情報</h1><button onclick="filterBox(true)">検索</button><button onclick="filterBox(false)">絞り込み</button></header><div id="bar"></div><main></main><p id="empty" hidden></p><footer>関東1都6県　／　2026.12.15 時点の試作データ</footer><nav></nav>
+<dialog><button id="close" onclick="dlg.close()">閉じる</button><section></section></dialog>
+<script>
+const rows=`東京|国立新美術館|少女漫画・インフィニティ　萩尾望都×山岸凉子×大和和紀 三人展|少女漫画・インフィニティ|1028|0208|www.nact.jp/exhibition_special/2026/shojomanga/|漫画|ffd3dc 7b1243
+東京|森美術館|森万里子：燦燦|森万里子・燦燦|1031|0328||現代美術|151036 b8fff9
+東京|21_21 DESIGN SIGHT|方丈記に学ぶ –生きるを編み直す小さな建築–|方丈記に学ぶ|0828|0111|www.2121designsight.jp/program/hojoki/|建築|f44820 181818
+東京|府中市美術館|郵便と／の美術|郵便と／の美術|1212|0221|www.city.fuchu.tokyo.jp/art/tenrankai/kikakuten/2026_Postal-Art.html|現代美術|fff8e4 d43522
+千葉|千葉市美術館|八木一夫、その家族|八木一夫、・その家族|1209|0211|www.ccma-net.jp/exhibitions/special/26-12-9-27-2-11/|工芸|193781 ffffea
+群馬|群馬県立近代美術館|ウジェーヌ・ブーダン展　印象派の父――光を求めて|ブーダン展|1128|0131|mmag.pref.gunma.jp/|絵画|b2dabe 14382d
+埼玉|埼玉県立近代美術館|内間安瑆・俊子展　色を織り、記憶を紡ぐ|内間安瑆・俊子展|1010|0117|pref.spec.ed.jp/momas/2026uchima|絵画|ffbf39 46203f
+神奈川|横浜美術館|コレクション展（じゆうエリア）|じゆうエリア|0801|0211|yokohama.art.museum/exhibition/202608_jiyu-area/|現代美術|4526bf e0fa54
+茨城|茨城県近代美術館|中西夏之 緩やかにみつめるためにいつまでも佇む、装置|中西夏之|1112|0117|www.modernart.museum.ibk.ed.jp/viewer/info.html?id=517|現代美術|efe5fc 502585
+栃木|栃木県立美術館|松本哲男展|松本哲男展|1024|1227|www.art.pref.tochigi.lg.jp/exhibition/t261024/index.html|絵画|173237 f4d08e
+東京|日本橋三越本店|大森礼二 作陶展|大森礼二・作陶展|1216|1222|www.mistore.jp/store/nihombashi/shops/art/art/shopnews_list/shopnews01082.html|工芸|eed9bd 56220f
+埼玉|角川武蔵野ミュージアム|ファン・ゴッホ ひまわりの情熱|ひまわりの情熱|1219|0830|kadcul.com/event/290|絵画|005367 ffce24
+東京|カイカイキキギャラリー|前川秀樹個展「黒甜郷裡に犬と旅する」|前川秀樹個展|1212|1226|www.kaikaikiki.com/index.php/exhibitions/10332/|現代美術|c0c7b6 141719
+東京|東京アニメセンター|あんさんぶるスターズ！THE STAGE 衣裳展（後期）|舞台衣裳展|1212|1227|tokyoanimecenter.jp/event/enstage10th_exh/|アニメ・舞台|ff52ab 260c6e
+東京|21_21 DESIGN SIGHT|珠洲のこと — 中世・奥能登のやきもの|珠洲のこと|1219|0111|www.2121designsight.jp/gallery3/suzu/|工芸|dedad0 222222`.split('\n').map(s=>s.split('|'))
+const $=s=>document.querySelector(s),dlg=$('dialog'),nav=$('nav'),bar=$('#bar')
+let tab=0,q='',area='',genre='',day='',state={},warn=''
+try{const old=JSON.parse(localStorage.getItem('tenjikai')||'{}');if(old&&typeof old==='object')state=old}catch{}
+function save(){try{localStorage.tenjikai=JSON.stringify(state)}catch{warn='この環境では保存できません'}}
+function date(s,end=false){return (end&&s<'1201'?2027:2026)+'-'+s.slice(0,2)+'-'+s.slice(2)}
+function show(html){$('section').innerHTML=html;if(!dlg.open){dlg.showModal();dlg.scrollTop=0}}
+const info=[
+['10:00–18:00（金・土は20:00まで）','火曜、11/4、12/28〜1/5。11/3・12/8は開館','一般 2,200円／大学生 1,000円／高校生 500円／中学生以下無料','千代田線 乃木坂駅6出口直結・企画展示室2E'],
+['10:00–22:00（火曜は17:00まで、2/23は22:00まで）','会期中無休','一般 平日 2,800円／土日祝・12/30・31は3,000円。オンラインは各200円引き。中学生以下無料。日時指定制','日比谷線 六本木駅1C出口・六本木ヒルズ森タワー53階'],
+['10:00–19:00（最終入場18:30）','火曜、11/21〜23、12/27〜1/3。9/22・11/3は開館','一般 1,700円／大学生 800円／高校生 500円／中学生以下無料','乃木坂駅から徒歩5分・ギャラリー1＆2'],
+['10:00–17:00','月曜、12/28〜1/4、1/12。1/11は開館','一般 800円／高・大学生 400円／小中学生 200円'],
+['10:00–18:00（金・土は20:00まで）','月曜、12/28〜1/3、1/12。1/11は開室','一般 1,500円／大学生 1,000円／高校生以下無料'],
+['9:30–17:00','月曜、12/28〜1/4、1/12。12/7・14・1/11は開館','一般 1,200円／高・大学生 600円'],
+['10:00–17:30','月曜、12/29〜1/3。10/12・11/9・11/23・1/11は開館','一般 1,400円／高・大学生 1,120円／中学生以下無料','JR北浦和駅西口から徒歩3分'],
+['10:00–18:00','木曜、11/24〜12/10、12/29〜1/3。2/11は開館','無料','グランドギャラリー・3階回廊の一部'],
+['9:30–17:00','月曜、年末年始。11/23・1/11は開館し翌日休館','一般 1,240円／70歳以上 620円／高校生 980円／小中学生 550円'],
+['9:30–17:00','月曜、11/24。11/23は開館','一般 1,250円／高・大学生 600円／中学生以下無料'],
+['最終日は17:00終了','','','本館6階 アートスクエア'],
+['10:00–18:00','火曜、12/31〜1/1、1/18〜22、6/7〜11。12/29・2/23・5/4は開館','一般 2,700円／中高生 2,200円／小学生 1,500円／未就学児無料','1階 グランドギャラリー'],
+['11:00–19:00','日曜・月曜・祝日','','港区元麻布2-3-30 元麻布クレストビル地下1階'],
+['11:00–19:00（最終入場18:30）','','日時指定前売 2,000円／当日 2,200円（残席時のみ）','東京アニメセンター in DNP PLAZA SHIBUYA'],
+['10:00–19:00','12/27〜1/3','無料','乃木坂駅から徒歩5分・ギャラリー3']
+]
+function link(url,label,cls=''){return '<a class="'+cls+'" href="'+url+'" target="_blank" rel="noopener">'+label+' ↗</a>'}
+function official(i){
+ if(i===1)return ''
+ return link('https://'+rows[i][6],i===5?'群馬県立近代美術館トップ':i===3?'府中市公式ホームページ':'展覧会の公式サイト')
+}
+
+const cities='六本木 六本木 六本木 府中 千葉市 高崎 北浦和 みなとみらい 水戸 宇都宮 日本橋 所沢 元麻布 渋谷 六本木'.split(' ')
+const notes=`萩尾望都、山岸凉子、大和和紀の原画から少女漫画の表現の広がりを探る。
+写真や映像、立体作品を通して森万里子の約30年にわたる創作をたどる。
+鴨長明の小さな庵を手がかりに、建築家やデザイナーが現代の暮らしを考える。
+手紙や切手、郵便の仕組みに着目し、人から人へ届く美術のかたちを紹介する。
+陶芸の枠を広げた八木一夫の作品と、創作を身近で支えた家族の歩みに触れる。
+海辺の人々や移りゆく空を描いた、印象派の先駆者のまなざしを追う。
+内間安瑆と俊子、それぞれが色や記憶をどのように作品に織り込んだかを探る。
+美術館の広間や回廊を歩きながら、無料でコレクションを楽しめる展示。
+中西夏之の絵画に向き合い、作品とそれを見つめる人との距離を考える。
+世界各地の雄大な風景を大画面に描いた日本画家の旅と制作の軌跡をたどる。
+日本橋の百貨店の一角で、大森礼二が手がける陶器の形や質感に触れる。
+兄弟の物語とともに、ゴッホが描いたひまわりの世界に浸る体験型の展覧会。
+新作の油彩画や仏像、愛犬をかたどった彫刻から前川秀樹の世界をのぞく。
+舞台のライブで実際に着用した衣裳を、小道具や資料とともに間近で見る。
+奥能登で生まれた黒い焼き物。中世の古陶と、今を生きる作り手の姿を紹介する。`.split('\n')
+const cards=[]
+for(const i of [2,1,0,3,4,5,9,14,6,7,8,10,11,12,13]){
+ const [a,v,t,l]=rows[i],b=document.createElement('button')
+ const name=({0:'少女漫画・インフィニティ',1:'森万里子：燦燦',4:'八木一夫、その家族',6:'内間安瑆・俊子展',10:'大森礼二 作陶展',13:'あんスタ！舞台衣裳展（後期）'})[i]||l
+ b.className='card'
+ b.innerHTML='<strong>'+name+'</strong><span class="place">'+v+'<br>'+a+'・'+cities[i]+'</span><span class="desc">'+notes[i]+'</span>'
+ b.onclick=()=>detail(i)
+ cards[i]=b
+ $('main').append(b)
+}
+function detail(i){
+ dlg.scrollTop=0
+ const [a,v,t,l,s,e,u,g]=rows[i], [hours,closed,price,access]=info[i]
+ const fields=[['時間',hours],['休み',closed],['料金',price],['会場',access]].filter(x=>x[1]).map(([k,x])=>'<dt>'+k+'</dt><dd>'+x+'</dd>').join('')
+ const marks=[2,3].map(k=>'<button aria-pressed="'+(state[t]==k)+'" onclick="toggle('+i+','+k+')">'+(k==2?'行きたい':'訪問済み')+'</button>').join('')
+ show('<small>'+a+'　/　'+g+'</small><h2>'+t+'</h2><div class="summary">'+notes[i]+'<br><br><div><strong>'+v+'</strong><br>'+date(s).replaceAll('-','.')+' 〜<br>'+date(e,true).replaceAll('-','.')+'</div></div>'+'<div class="marks">'+marks+'</div><dl>'+fields+'</dl>'+link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v+' '+a+(i===12?' 元麻布':'')),'地図で会場を見る','map')+official(i)+'<small>開館時間や料金の変更、最終入場は公式サイトでご確認ください。'+warn+'</small>')
+}
+function toggle(i,k){let t=rows[i][2];state[t]=state[t]==k?0:k;save();render();detail(i)}
+function filterBox(f){let sel=(i,val)=>'<select>'+['',...new Set(rows.map(r=>r[i]))].map(x=>'<option value="'+x+'" '+(val==x?'selected':'')+'>'+(x||'すべて')+'</option>').join('')+'</select>';show('<h2>検索・絞り込み</h2><form>展覧会・会場名<input type=search placeholder="森美術館、工芸など">地域'+sel(0,area)+'ジャンル'+sel(7,genre)+'<button>この条件で表示</button> <button type=button onclick="clearFilters()">解除</button></form>');$('form input').value=q;$('form').onsubmit=e=>{e.preventDefault();let b=e.target.elements;q=b[0].value.trim().toLowerCase();area=b[1].value;genre=b[2].value;dlg.close();render();scrollTo(0,0)};if(f)$('form input').focus()}
+function clearFilters(){false;q=area=genre=day='';dlg.close();render()}
+function go(i){if(i==4){show('<h2>表示列数</h2>'+[1,2,3].map(n=>'<button onclick="state.cols='+n+';save();render();dlg.close()">'+n+'列</button>').join(' ')+'<p>展示会情報 v0.1<br>関東1都6県・15件</p><small>2026年12月15日時点の固定データ。行きたい・訪問済みの記録はこのブラウザに保存します。</small>');return}tab=i;day='';render();scrollTo(0,0)}
+function render(){
+if([1,2,3].includes(+state.cols))for(let k of ['--cols','--wide'])document.body.style.setProperty(k,state.cols)
+nav.innerHTML=['ホーム','カレンダー','行きたい','訪問済み','設定'].map((x,i)=>'<button class="'+(tab==i?'on':'')+'" onclick="go('+i+')">'+x+'</button>').join('')
+let list=rows.filter(([a,v,t,l,s,e,u,g],i)=>{
+ const k=state[t], card=cards[i]
+ card.hidden=Boolean(tab>1&&tab!=k||area&&area!=a||genre&&genre!=g||q&&!(a+v+t+g+cities[i]+notes[i]).toLowerCase().includes(q)||day&&(date(s)>day||date(e,true)<day))
+
+
+ return !card.hidden
+})
+bar.innerHTML=(tab==1?'<input aria-label="会期で絞り込み" type=date value="'+day+'" onchange="day=this.value;render()"><small>会期内（休館日を含む）</small>':'')+(area||genre||q?'<button onclick="clearFilters()">絞り込み解除 ×</button>':'')+(tab||area||genre||q?list.length+'件':'')
+$('#empty').hidden=list.length>0
+$('#empty').textContent=tab>1&&!area&&!genre&&!q?'気になる展示をホームから登録できます。':'条件に合う展示がありません。'
+}
+render()
+</script></html>
