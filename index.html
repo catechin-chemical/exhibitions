@@ -9,8 +9,9 @@
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:10px}.tags span{background:#232323;color:#ddd;border-radius:6px;padding:3px 6px;font-size:11px}.hideOpt{display:flex;align-items:center;gap:10px;padding:9px 0}.hideOpt input{width:20px;height:20px;margin:0;accent-color:#baf2bf}
 
 [hidden]{display:none!important}#switch{display:flex;margin-bottom:10px;border-bottom:1px solid #555}#switch button{flex:1;font-weight:700;font-size:16px}#switch [aria-selected=true]{color:#baf2bf;border-bottom:3px solid}#arch{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px}.building{overflow:hidden;padding:0 0 10px}.building strong,.building .place,.building .tags{padding:0 9px}.pic{display:block;background-image:url(arch.webp);background-repeat:no-repeat;background-color:#333;width:100%;margin-bottom:9px;text-align:right}.pic small{background:#111b;color:white;padding:2px 5px;font-size:10px}.hero{clear:both}.hero .pic{border-radius:10px;overflow:hidden}.spec{display:grid;grid-template-columns:4em 1fr}.spec>*{padding:8px 0;border-bottom:1px solid #444;margin:0}.focus{border:1px solid #999;border-radius:14px;padding:14px;line-height:1.7}.focus b{color:#baf2bf}.focus h3{margin:5px 0}.focus svg{display:block;margin-top:10px;width:100%}.marks a:last-child{background:#baf2bf;color:black}textarea,#myphoto img{width:100%;border-radius:10px}textarea{padding:10px;min-height:100px;font-size:16px}#map{height:52vh;isolation:isolate;background:#222;margin:10px 0}.spot{display:block;width:100%;text-align:left;border-bottom:1px solid #555;padding:13px 4px}.leaflet-popup-content .spot{color:black}header,nav{z-index:10}@media(min-width:720px){#arch{grid-template-columns:repeat(var(--wide,3),minmax(0,1fr))}}
+#quick{margin:10px 0}#quick .tools{display:grid;grid-template-columns:1fr 1fr;gap:5px}#quick button,#quick select{border:1px solid #777;border-radius:12px;padding:9px 3px;font-size:13px}#quick select{background:#141414;width:100%;padding:9px;margin-bottom:6px}#quick [aria-pressed=true]{background:#9afcb6;color:#111;border-color:#9afcb6}#quick small,.period,.buildingHint{display:block;margin-top:7px;color:#ccc}.buildingHint{color:#9afcb6}#bar{flex-wrap:wrap}@media(min-width:670px){#quick .tools{grid-template-columns:repeat(4,1fr)}}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<header><h1>展示会情報</h1><button onclick="filterBox(true)">検索</button><button onclick="filterBox(false)">絞り込み</button></header><div id="switch"></div><div id="bar"></div><main></main><div id="arch" hidden></div><div id="atlas" hidden><small id="legend"></small><div id="map"></div><div id="spots"></div></div><p id="empty" hidden></p><footer>関東1都6県　／　2026.12.15 時点の試作データ・建築画像は生成イメージ</footer><nav></nav>
+<header><h1>展示会情報</h1><button onclick="filterBox(true)">検索</button><button onclick="filterBox(false)">絞り込み</button></header><div id="switch"></div><div id="quick"></div><div id="bar"></div><main></main><div id="arch" hidden></div><div id="atlas" hidden><small id="legend"></small><div id="map"></div><div id="spots"></div></div><p id="empty" hidden></p><footer>関東1都6県　／　2026.12.16 収集レベル2・東京200件（予定含む）・建築画像は生成イメージ</footer><nav></nav>
 <dialog><button id="close" onclick="dlg.close()">閉じる</button><section></section></dialog>
 <script>
 const rows=`東京|国立新美術館|少女漫画・インフィニティ　萩尾望都×山岸凉子×大和和紀 三人展|少女漫画・インフィニティ|1028|0208|www.nact.jp/exhibition_special/2026/shojomanga/|漫画|ffd3dc 7b1243
@@ -32,7 +33,7 @@ const $=s=>document.querySelector(s),dlg=$('dialog'),nav=$('nav'),bar=$('#bar')
 let tab=0,q='',area='',genre='',day='',state={},warn=''
 try{const old=JSON.parse(localStorage.getItem('tenjikai')||'{}');if(old&&typeof old==='object')state=old}catch{}
 function save(){try{localStorage.tenjikai=JSON.stringify(state)}catch{warn='この環境では保存できません'}}
-function date(s,end=false){return (end&&s<'1201'?2027:2026)+'-'+s.slice(0,2)+'-'+s.slice(2)}
+function date(s,end=false){if(s.length>4)return s;return (end&&s<'1201'?2027:2026)+'-'+s.slice(0,2)+'-'+s.slice(2)}
 function show(html){$('section').innerHTML=html;if(!dlg.open){dlg.showModal();dlg.scrollTop=0}}
 const info=[
 ['10:00–18:00（金・土は20:00まで）','火曜、11/4、12/28〜1/5。11/3・12/8は開館','一般 2,200円／大学生 1,000円／高校生 500円／中学生以下無料','千代田線 乃木坂駅6出口直結・企画展示室2E'],
@@ -53,7 +54,8 @@ const info=[
 ]
 function link(url,label,cls=''){return '<a class="'+cls+'" href="'+url+'" target="_blank" rel="noopener">'+label+' ↗</a>'}
 function official(i){
- if(i===1)return ''
+ if(i>=15||i===1)return (rows[i][6]?link('https://'+rows[i][6],'公式の日程一覧'):'')+link('https://www.google.com/search?q='+encodeURIComponent(rows[i][1]+' '+rows[i][2]),'展示名で検索')+'<small>掲載元　'+(batch[i-15]?.[5]||'森美術館')+'</small>'
+ 
  return link('https://'+rows[i][6],i===5?'群馬県立近代美術館トップ':i===3?'府中市公式ホームページ':'展覧会の公式サイト')
 }
 
@@ -75,18 +77,294 @@ const notes=`萩尾望都、山岸凉子、大和和紀の原画から少女漫�
 奥能登で生まれた黒い焼き物。中世の古陶と、今を生きる作り手の姿を紹介する。`.split('\n')
 const groups=['エンタメ','現代美術','デザイン','美術','工芸','美術','美術','美術','現代美術','美術','工芸','美術','現代美術','エンタメ','工芸']
 const tags=['漫画 原画','映像 立体','建築 文学 暮らし','郵便 アート','陶芸 家族','西洋画 風景','版画 夫婦','コレクション 無料','絵画 抽象','日本画 風景','陶芸 個展','西洋画 体験型','油彩 彫刻','舞台 衣裳','陶芸 歴史 無料'].map(x=>x.split(' '))
+
+// 2026-12-16 • title, venue, start, end, category, source, district, room
+const batch=[["笠間悠貴＋佐野裕亮「みずあめつち」","Alt_Medium","2026-12-04","2026-12-16","現代美術","artscape"],
+["「AFJ OPEN STUDIO 2026 -All is FLUX-」","ART FACTORY城南島","2026-12-01","2026-12-26","現代美術","artscape"],
+["三田圭介 「暮らしのかけら」","BrainBrunnGALLERY","2026-11-18","2026-12-25","現代美術","artscape"],
+["BUG Art Square 2026","BUG","2026-12-09","2027-01-31","現代美術","artscape"],
+["晴山　「響く器」","cafe&gallery CHIARO/SCURO キアロスクーロ 光と影と","2026-12-10","2026-12-20","工芸","artscape"],
+["米山舞 新作個展「RAW」","Gallery & Bakery Tokyo ８分","2026-12-05","2027-02-09","エンタメ","artscape"],
+["MUMON Art project－繋ぐ－現代日本美術の明日へ","Gallery MUMON","2026-12-10","2026-12-19","工芸","artscape"],
+["冬、陶と出会う。｜CERAMIC SEASON 2027 — 陶芸4作家連続個展","Gallery NOOOG","2027-01-09","2027-02-28","工芸","artscape"],
+["「拘泥」｜あさりゆうあ 個展","Gallery NOOOG","2026-12-10","2026-12-16","現代美術","artscape"],
+["Chie & Rei 柿渋塗り体験ワークショップ ― 器とトートバッグ、ふたつの手仕事","Gallery NOOOG","2026-12-18","2026-12-27","工芸","artscape"],
+["沖田愛有美 個展「What Carries」","GALLERY ROOM・A","2026-11-21","2026-12-20","現代美術","artscape"],
+["水戸部七絵個展「I want to eat with a friend.」","Gallery 舞台裏","2026-12-11","2027-01-24","現代美術","artscape"],
+["GOOD DESIGN AWARD 2026 燕三条","GOOD DESIGN Marunouchi","2026-12-15","2026-12-28","デザイン","artscape"],
+["吉田紳平 個展「Dear Daughter」","hide gallery","2026-12-05","2026-12-20","現代美術","artscape"],
+["HOMME PLISSÉ ISSEY MIYAKE「OPEN STUDIO: The Snail」","ISSEY MIYAKE GINZA | CUBE","2026-11-13","2026-12-22","デザイン","artscape"],
+["ISSEY MIYAKE「CHIFFON TWIST: Emerging Presence」","ISSEY MIYAKE SHINJUKU | SHIKAKU","2026-11-15","2027-01-04","デザイン","artscape"],
+["KINUTANI Art Place Hiroo 第2回展覧会：壁に描く──絹谷幸二の〈壁画〉","KINUTANI Art Place Hiroo","2026-10-08","2027-03-28","現代美術","artscape"],
+["Feel the Sound展","MoN Takanawa: The Museum of Narratives","2026-11-20","2027-03-22","エンタメ","artscape"],
+["Antenna 137","NEORT++","2026-12-11","2026-12-20","現代美術","artscape"],
+["わたしの身体はだれのもの？","NTTインターコミュニケーション・センター [ICC]","2026-12-05","2027-03-07","現代美術","artscape"],
+["たじまひろえ個展『檸檬の約束』","one room gallery","2026-11-01","2026-12-27","現代美術","artscape"],
+["「こぐまちゃん と しろくまちゃん」展　","PLAY! MUSEUM","2026-12-23","2027-02-23","エンタメ","アートアジェンダ"],
+["Know Mad Toy 2026–2027","SHUTL","2026-12-18","2027-01-24","現代美術","artscape"],
+["開館50周年記念　生誕130年 東郷青児展","ＳＯＭＰＯ美術館","2027-01-09","2027-02-21","美術","artscape"],
+["ヨシロットン展　彼方との交信／BEYOND EARTH","TOKYO NODE","2026-10-30","2027-01-11","現代美術","アートアジェンダ"],
+["WE ARE THE HOUSE―向井山朋子＋高田冬彦（居候）","WHAT MUSEUM（ワットミュージアム）","2027-01-19","2027-03-22","現代美術","artscape"],
+["国際美術展 TOKYO ATLAS","WHAT MUSEUM（ワットミュージアム）","2026-10-10","2026-12-20","現代美術","artscape"],
+["ジャム・セッション 石橋財団コレクション×藤井光 WHOSE LIGHT? —だれのひかりか","アーティゾン美術館","2026-10-24","2027-01-31","現代美術","アートアジェンダ"],
+["岡本 ビショワビクラムグルン「色を塗っている」","アートかビーフンか白厨","2026-12-18","2027-01-23","現代美術","artscape"],
+["アトリエシムラ10周年展示販売会「色への祝祭—にほひたつ—」","アトリエシムラ Gallery & School 東京・世田谷","2026-10-30","2026-12-22","工芸","artscape"],
+["フランチェスカ・ゲルマンディ と ジャンルイジ・トッカフォンド","ギンザ・グラフィック・ギャラリー（ggg）","2026-12-09","2027-03-25","デザイン","artscape"],
+["六本木開館20周年記念展Ⅰ 切子 KIRIKO","サントリー美術館","2027-03-10","2027-05-16","工芸","アートアジェンダ"],
+["六本木開館20周年記念展Ⅱ 司馬江漢の世界（仮称）","サントリー美術館","2027-06-23","2027-08-15","美術","アートアジェンダ"],
+["六本木開館20周年記念展Ⅲ 鳥獣戯画（仮称）","サントリー美術館","2027-09-15","2027-10-24","美術","アートアジェンダ"],
+["六本木開館20周年記念展Ⅳ 都市の居間 ―国宝・重要文化財と共にくつろぐ（仮称）","サントリー美術館","2027-11-27","2028-01-10","美術","アートアジェンダ"],
+["法華経の美術――つくるとは、願うこと","サントリー美術館","2026-12-12","2027-02-07","歴史・文化","artscape"],
+["新収蔵ミニチュア展―名人小林礫斎を支えた二人の中田","たばこと塩の博物館","2026-09-26","2026-12-20","歴史・文化","アートアジェンダ"],
+["ちひろ　旅のたのしみ","ちひろ美術館・東京","2026-10-30","2027-01-31","美術","アートアジェンダ"],
+["おいしいにおい、おいしい香り","とらや 東京ミッドタウン店ギャラリー","2026-10-23","2027-02-24","歴史・文化","artscape"],
+["吉田璋也のデザイン ー 新作民藝運動がめざした未来","パナソニック汐留美術館","2026-10-15","2026-12-20","デザイン","アートアジェンダ"],
+["明和電機 受注で作った機械たち展","パルムイベントスペース（明和電機ナンセンスファクトリーin武蔵小山）","2026-11-22","2027-01-17","デザイン","artscape"],
+["ナカダマコト「expansion」展","フラットリバーギャラリー","2026-12-05","2026-12-26","現代美術","artscape"],
+["ミズテツオ × ウー・ハオ × キム・ドッカン 『未踏の地平へ』","ホワイトストーンギャラリー銀座新館","2026-12-04","2026-12-25","現代美術","artscape"],
+["第三回 階段派展","みんなのギャラリー","2026-12-10","2026-12-20","現代美術","artscape"],
+["ピカソ・ミロ・バルセロのセラミック―カタルーニャへの愛―","ヨックモックミュージアム","2026-02-10","2026-12-20","工芸","artscape"],
+["ワン・シュウ＋ルー・ウェンユー展　建築すなわち庭","ワタリウム美術館","2026-12-04","2027-03-28","建築","アートアジェンダ"],
+["現代日本のパッケージ2026","印刷博物館","2026-10-17","2027-01-17","デザイン","artscape"],
+["細川家四代展 ―護立・護貞・護熙・護光―","永青文庫","2027-01-16","2027-04-11","歴史・文化","アートアジェンダ"],
+["「殿さま全員集合！肖像画でたどる細川家の歴史」（仮）","永青文庫","2027-05-01","2027-06-27","歴史・文化","アートアジェンダ"],
+["「漆、きらり―永青文庫の漆芸コレクション―」（仮）","永青文庫","2027-07-24","2027-09-20","工芸","アートアジェンダ"],
+["「守り、受け継がれる文化財―中世文書から近代絵画まで―」（仮）","永青文庫","2027-10-02","2027-11-28","歴史・文化","アートアジェンダ"],
+["「古代中国・オリエントの美術」（仮）","永青文庫","2028-01-15","2028-04-09","歴史・文化","アートアジェンダ"],
+["企画展「謎のいきもの」","岡本太郎記念館","2026-11-28","2027-03-28","現代美術","アートアジェンダ"],
+["聖なる芸術 エマーユ","梶光夫エマーユ七宝美術館","2026-09-11","2027-02-28","工芸","artscape"],
+["戦後日本を代表する彫刻家「柳原義達の世界・人体」","関口美術館","2026-10-31","2027-03-14","美術","artscape"],
+["印象派の夜明け前　バルビゾン派 　 Barbizon","関口美術館　東館","2026-11-14","2027-03-14","美術","artscape"],
+["Duet/二人展 芝康弘/野地美樹子","郷さくら美術館","2026-12-08","2027-02-14","美術","アートアジェンダ"],
+["学びのモノづくし －学校の教材教具・学用品のうつりかわり－","玉川大学教育博物館","2026-10-19","2026-12-20","歴史・文化","artscape"],
+["「東京、銀座5丁目4-1」アン・ヴェロニカ・ヤンセン展","銀座メゾンエルメス ル・フォーラム","2026-09-11","2027-01-11","現代美術","アートアジェンダ"],
+["KeMCo新春展2027「ひつじのまどろむ空き地」","慶應義塾ミュージアム・コモンズ","2027-01-09","2027-02-08","歴史・文化","artscape"],
+["津田道子　からだの天気","慶應義塾ミュージアム・コモンズ","2026-10-28","2026-12-24","現代美術","artscape"],
+["SHOW-CASE PROJECT Extra-3　冨井⼤裕　像の条件","慶應義塾大学アート・センター（KUAC）","2026-10-05","2026-12-18","現代美術","artscape"],
+["逆引き！吉祥展―古伊万里の文様どんな意味？―","戸栗美術館","2027-01-07","2027-03-22","工芸","artscape"],
+["めぐってたのしい　佐賀・長崎のやきもの展","戸栗美術館","2026-10-07","2026-12-20","工芸","artscape"],
+["港区の洋風建築と洋家具","港区立郷土歴史館","2026-10-24","2026-12-20","建築","artscape"],
+["皇居三の丸尚蔵館グランドオープン記念特別展 「国宝 動植綵絵　いろどりの世界」","皇居三の丸尚蔵館","2027-02-04","2027-03-14","歴史・文化","アートアジェンダ"],
+["日本映画と画コンテ 橋爪謙治の仕事","国立映画アーカイブ","2027-01-05","2027-03-21","エンタメ","artscape"],
+["特別展「恐竜博2027」","国立科学博物館","2027-03-13","2027-06-13","科学・自然","アートアジェンダ"],
+["特別展「生きものたちの性」","国立科学博物館","2026-10-31","2027-02-21","科学・自然","アートアジェンダ"],
+["テート美術館　ターナー展 ――崇高の絵画、現代美術との対話","国立西洋美術館","2026-10-24","2027-02-21","美術","アートアジェンダ"],
+["マティス　黒と白の詩学　—ピエール＆タナ・マティス財団の版画コレクションを中心に","国立西洋美術館","2027-03-20","2027-07-19","美術","artscape"],
+["企画展 彫る漆","根津美術館","2026-12-05","2027-01-17","工芸","アートアジェンダ"],
+["国宝 雪松図と四季","三井記念美術館","2026-12-12","2027-01-30","美術","アートアジェンダ"],
+["三井家のおひなさま 特集展示 三井家の羽箒","三井記念美術館","2027-02-11","2027-04-04","歴史・文化","アートアジェンダ"],
+["三鷹天命反転住宅たてもの見学会","三鷹天命反転住宅 イン メモリー オブ ヘレン・ケラー","2026-12-12","2026-12-19","建築","artscape"],
+["フォンタネージ――イタリアの光・心の風景","三菱一号館美術館","2026-10-17","2027-01-24","美術","アートアジェンダ"],
+["京都国立近代美術館所蔵作品にみる　京(みやこ)のくらし――二十四節気を愉しむ","三菱一号館美術館","2027-06-18","2027-09-12","美術","アートアジェンダ"],
+["ザ・ベスト・オブ・山種コレクションⅡ","山種美術館","2026-12-12","2027-03-07","美術","アートアジェンダ"],
+["〖開館60周年記念特別展5〗速水御舟 (仮称)","山種美術館","2027-03-20","2027-05-16","美術","アートアジェンダ"],
+["みんなでつなぐ 100年目の本づくり","市谷の杜 本と活字館","2026-10-31","2027-03-14","デザイン","artscape"],
+["舟越直木　見えないものに形をあたえる　―舟越家から生まれたもうひとりの異才―","渋谷区立松濤美術館","2026-12-05","2027-02-07","現代美術","アートアジェンダ"],
+["エコール・ド・パリ　―ユトリロ、フジタ、シャガール","松岡美術館","2027-02-27","2027-10-11","美術","アートアジェンダ"],
+["シンシナティ美術館展 ～アメリカに渡ったヨーロッパの至宝～","上野の森美術館","2026-10-10","2027-01-10","美術","アートアジェンダ"],
+["世界はあそびでできている：アート・子ども・社会","森美術館","2027-04-29","2027-09-23","現代美術","アートアジェンダ"],
+["福森雅武、福森道歩、柏木円 　三人の祈りのかたち展","厨子屋 銀座本店 B1ギャラリー","2026-12-19","2027-01-17","工芸","artscape"],
+["銅版画家・駒井哲郎 掌上にひろがる星座のように","世田谷美術館","2026-11-28","2027-01-31","美術","アートアジェンダ"],
+["宮本三郎　神話の世界を描く","世田谷美術館分館　宮本三郎記念美術館","2026-10-01","2027-03-14","美術","アートアジェンダ"],
+["向井潤吉　山岳風景のなかの民家","世田谷美術館分館　向井潤吉アトリエ館","2026-10-01","2027-03-14","美術","アートアジェンダ"],
+["清川泰次　傑作展","世田谷美術館分館　清川泰次記念ギャラリー","2026-10-01","2027-02-28","現代美術","アートアジェンダ"],
+["ヤマザキマリの世界　今この瞬間を生きる―Carpe Diem―","世田谷文学館","2026-10-03","2027-02-07","文学","artscape"],
+["骨董と歴史：シベリアのシャーマニズム","青花室","2026-12-12","2026-12-20","歴史・文化","artscape"],
+["THE MASKS　仮面に魅せられた人々","静嘉堂文庫美術館","2026-11-21","2027-01-17","歴史・文化","artscape"],
+["おひなさまと浮世絵の源氏絵　岩﨑夫人が愛した品々","静嘉堂文庫美術館","2027-01-30","2027-03-28","歴史・文化","artscape"],
+["特別展「生誕150年 木島櫻谷」","泉屋博古館東京","2027-06-05","2027-08-01","美術","アートアジェンダ"],
+["パァーッと光が出て、キラキラッていろんなものが見えてくる。","草間彌生美術館","2026-10-08","2027-01-31","現代美術","アートアジェンダ"],
+["企画展「美しい瞬間（とき）－美人画を中心に」","大倉集古館","2026-10-03","2026-12-20","美術","アートアジェンダ"],
+["夢二の日本　描かれた理想郷","竹久夢二美術館","2026-10-03","2026-12-20","美術","アートアジェンダ"],
+["企画展「タバタ・ブンガク・ヒストリー　～あの名作は田端（ここ）で生まれた～」","田端文士村記念館","2026-10-03","2027-03-07","文学","artscape"],
+["種と根っこ―都市の耕し方","東京オペラシティ アートギャラリー","2026-10-17","2026-12-20","現代美術","アートアジェンダ"],
+["ニコライ・アストルップ　創造する庭","東京ステーションギャラリー","2026-11-21","2027-01-31","美術","アートアジェンダ"],
+["秦テルヲ 聖と俗（仮称）","東京ステーションギャラリー","2027-04-29","2027-06-20","美術","アートアジェンダ"],
+["シカゴ 写真と越境（仮称）","東京ステーションギャラリー","2027-07-03","2027-08-29","写真","アートアジェンダ"],
+["梶田半古（仮称）","東京ステーションギャラリー","2027-09-18","2027-11-07","美術","アートアジェンダ"],
+["エレン・テスレフ （仮称）","東京ステーションギャラリー","2027-11-27","2028-02-13","美術","アートアジェンダ"],
+["藤井達吉 自然への憧憬（仮称）","東京ステーションギャラリー","2028-03-04","2028-05-21","美術","アートアジェンダ"],
+["松浦浩之「Super Acrylic Skin – SIGNALS」","東京画廊+BTAP","2026-11-21","2026-12-26","現代美術","artscape"],
+["斬新！速水御舟","東京国立近代美術館","2027-03-19","2027-05-09","美術","アートアジェンダ"],
+["山口晃　見／世／物","東京国立近代美術館","2027-06-18","2027-08-29","現代美術","アートアジェンダ"],
+["ミルトン・エイヴリー展（仮称）","東京国立近代美術館","2027-10-09","2028-01-30","美術","アートアジェンダ"],
+["竹久夢二　時代を創る表現者","東京国立近代美術館","2026-10-23","2027-01-11","美術","artscape"],
+["特別展「歌川広重　江戸のベストアングル」","東京国立博物館","2026-09-29","2026-12-20","美術","アートアジェンダ"],
+["特別展「源氏物語　王朝のかがやき」","東京国立博物館","2027-01-19","2027-03-14","歴史・文化","artscape"],
+["MOTコレクション　いつかの光を今みている","東京都現代美術館","2026-09-19","2027-01-06","現代美術","アートアジェンダ"],
+["ハンス・ハーケ：インフォメーション・フロー","東京都現代美術館","2027-02-06","2027-05-16","現代美術","artscape"],
+["「円山応挙　リアルの先へ 空間革命」","東京都江戸東京博物館","2026-11-28","2027-01-24","美術","アートアジェンダ"],
+["岡田敦｜幻の馬","東京都写真美術館","2026-12-01","2027-01-17","写真","アートアジェンダ"],
+["デュエット――アジアン・コンテンポラリー","東京都写真美術館","2026-09-30","2027-01-17","写真","アートアジェンダ"],
+["マリメッコ展　模様のちから　Marimekko: Art of Printmaking -Beauty, Dream, Love","東京都庭園美術館","2026-10-03","2026-12-20","デザイン","アートアジェンダ"],
+["愛を紡ぎ、祈りを刻む―リトアニアの手仕事―","東京都庭園美術館","2027-01-16","2027-03-28","歴史・文化","アートアジェンダ"],
+["オルセー美術館所蔵　いまを生きる歓び","東京都美術館","2026-11-14","2027-03-28","美術","アートアジェンダ"],
+["東京都美術館開館100周年記念　あなたが世界を読むために","東京都美術館","2026-11-19","2027-01-11","美術","artscape"],
+["デュフィ展","東京都美術館","2027-04-24","2027-08-22","美術","artscape"],
+["わたしたちのルノワール","東京富士美術館","2027-01-26","2027-03-28","美術","アートアジェンダ"],
+["This is SUEKI─古代のカタチ、無限大！","東京富士美術館","2026-10-03","2026-12-27","歴史・文化","artscape"],
+["出光美術館開館60周年記念　藝大でみる珠玉の出光コレクション","東京藝術大学大学美術館","2027-03-27","2027-05-23","美術","アートアジェンダ"],
+["松ヶ谷手と 養蚕機織図屏風","東京黎明アートルーム","2027-01-21","2027-03-14","美術","artscape"],
+["光琳の雅　宗達の雅 ＆ 柿右衛門様式","東京黎明アートルーム","2026-11-17","2026-12-25","美術","artscape"],
+["世界図ってなんだ！？ －地図が語る世界－","東洋文庫ミュージアム","2026-10-07","2027-01-17","歴史・文化","artscape"],
+["特別展「変身」―からだが変わる。わたしが変わる。","日本科学未来館","2027-04-23","2027-08-31","科学・自然","アートアジェンダ"],
+["倉田紗希個展「WALK」","日本橋N11ギャラリー","2026-12-05","2026-12-20","現代美術","artscape"],
+["特別展 畦地梅太郎展　山のまなざし、生きている版","八王子市夢美術館","2027-01-22","2027-03-22","美術","アートアジェンダ"],
+["ムットーニワールド　からくりシアターⅥ","八王子市夢美術館","2026-11-14","2027-01-11","現代美術","artscape"],
+["コッライーニの本づくり　アートで　自由で　ワクワクで","板橋区立美術館","2026-11-21","2027-01-11","デザイン","アートアジェンダ"],
+["公開制作　安田佐智種","府中市美術館","2026-09-19","2027-02-21","現代美術","アートアジェンダ"],
+["谷文晁　彩と墨","府中市美術館","2027-03-13","2027-05-09","美術","アートアジェンダ"],
+["特別展「観潮楼歌会―鴎外の歌壇観測」","文京区立森鴎外記念館","2026-10-10","2027-01-11","文学","artscape"],
+["KOJIMA PRODUCTIONS 10th ANNIVERSARY EXHIBITION BEYOND THE STRAND：創造と挑戦の航路","麻布台ヒルズ ギャラリー","2026-10-31","2026-12-20","エンタメ","アートアジェンダ"],
+["虚構世界をリアルに描いた　石原豪人展　Around the 1970sの妄想画、大集合","弥生美術館","2026-10-03","2026-12-20","エンタメ","アートアジェンダ"],
+["40th Anniversary Exhibition　鳩山郁子×秋田和徳　夢みるコントルポワン　―漫画とグラフィックデザインの小宇宙(ミクロコスモス)―","弥生美術館","2026-12-26","2027-03-28","エンタメ","artscape"],
+["コーヒーロード展～切手でたどるコーヒーの物語～","郵政博物館","2026-10-01","2026-12-27","歴史・文化","アートアジェンダ"],
+["ユアサエボシと戦後アヴァンギャルドの変身寓話集","練馬区立美術館","2026-10-31","2026-12-27","現代美術","アートアジェンダ"],
+["ミニ企画展「花押づくし２」","泰巖歴史美術館","2026-09-08","2027-01-17","歴史・文化","ウォーカープラス","町田市"],
+["新収蔵品展２０２６","明治大学博物館","2026-11-10","2026-12-22","歴史・文化","ウォーカープラス","千代田区"],
+["デミアン・オア・デ・ガルヴァン「だけど俺は違う」","GALLERY SIDE 2","2026-11-27","2027-01-16","現代美術","ウォーカープラス","港区"],
+["「帆船がゆく！」展","切手の博物館","2026-10-01","2026-12-27","歴史・文化","ウォーカープラス","豊島区"],
+["企画展「画家・河野通勢　物語を描写する」","HOME/WORK VILLAGE","2026-12-12","2027-01-24","美術","ウォーカープラス","世田谷区"],
+["テーマ展示「型紙　KATAGAMI Collection」（後期）","紅ミュージアム","2026-09-15","2027-01-16","デザイン","ウォーカープラス","港区"],
+["あめ 個展『星のともしび』","Azur rose Galerie","2026-12-12","2026-12-20","現代美術","ウォーカープラス","台東区"],
+["企画展「絵画に見る大田区海辺の情景」","大森 海苔のふるさと館","2026-08-18","2026-12-20","美術","ウォーカープラス","大田区"],
+["パリコレッ！ギャラリー vol.41 ひだかもと 個展「ちいさなはなし」","町田パリオ 3F ギャラリー・パリオ","2026-12-15","2026-12-23","美術","ウォーカープラス","町田市"],
+["企画展「記録をたどり、未来に備える ～防災専門図書館70年の歩みと災害史～」","防災専門図書館","2026-07-06","2026-12-28","歴史・文化","ウォーカープラス","千代田区"],
+["初音ミク　ART OF MIKU POP-UP SHOP（渋谷）","HMV&BOOKS SHIBUYA（渋谷）","2027-01-08","2027-01-17","エンタメ","ウォーカープラス","渋谷区"],
+["Idemitsu Art Award展2026","国立新美術館","2026-12-09","2026-12-21","美術","ウォーカープラス","港区"],
+["田河水泡ミニコレクション展「版画にみる創作活動」","森下文化センター1階 展示ロビー","2026-11-20","2026-12-20","美術","ウォーカープラス","江東区"],
+["その服は、モノクローム","文化学園服飾博物館","2027-01-08","2027-03-03","デザイン","ウォーカープラス","渋谷区"],
+["カイヒデユキ個展“MIST”","The Artcomplex Center of Tokyo","2026-12-15","2026-12-27","現代美術","ウォーカープラス","新宿区"],
+["清水彩瑛展","Oギャラリー","2026-12-14","2026-12-20","美術","ウォーカープラス","中央区"],
+["アフリカン現代アート　ティンガティンガ原画展＠日本橋高島屋S.C.店","日本橋高島屋S.C. 本館7F SPACE7-1","2027-01-06","2027-01-12","現代美術","ウォーカープラス","中央区"],
+["吉田有花個展＜aside＞","アートコンプレックスセンター","2026-12-15","2026-12-27","現代美術","ウォーカープラス","新宿区"],
+["ミネラルザワールドin両国2027冬新春大売出し！","国際ファッションセンター","2027-01-15","2027-01-17","科学・自然","ウォーカープラス","墨田区"],
+["ミニ企画展「泰平をひらく－豊臣から徳川へ―」","泰巖歴史美術館","2027-01-19","2027-05-23","歴史・文化","ウォーカープラス","町田市"],
+["新春小品展2027","アートコンプレックスセンター","2027-01-08","2027-01-17","美術","ウォーカープラス","新宿区"],
+["REI INABA個展「優しい時間 VITALISM」","MU gallery","2027-01-16","2027-01-24","現代美術","ウォーカープラス","品川区"],
+["池嶋美香子展 Harmonia — Resonance","Gallery 汀（ガーデンカフェ ときそら内）","2026-12-08","2027-01-15","現代美術","ウォーカープラス","世田谷区"],
+["ティム・バートンのラビリンス","CREVIA BASE Tokyo","2026-11-25","2027-03-21","エンタメ","インターネットミュージアム","豊洲",""],
+["星の王子さま　大切なものを探しに空の旅へ","東京シティビュー","2026-11-13","2027-02-14","文学","インターネットミュージアム","六本木",""],
+["レンブラントからモネ、ゴッホ　ハマー美術館展","東京都美術館","2027-09-11","2027-12-12","美術","インターネットミュージアム","上野",""],
+["ファイナルファンタジー40周年記念展「終わりなきファンタジーの世界」","東京国立博物館","2027-01-08","2027-04-04","エンタメ","インターネットミュージアム","上野",""],
+["没後70年 マリー・ローランサン展","堺屋太一記念 東京藝術大学 美術愛住館","2026-11-18","2026-12-27","美術","インターネットミュージアム","新宿区",""],
+["文化財建築特別公開","東京都指定有形文化財「百段階段」","2026-10-01","2027-03-30","建築","インターネットミュージアム","目黒",""],
+["画中画　絵をめぐる絵の冒険。ルネサンスから現代、そのさきへ","国立西洋美術館","2027-09-18","2028-01-16","美術","インターネットミュージアム","上野",""],
+["渡来人が見た長野―馬と歩んだ古墳時代―","東京国立博物館","2026-09-29","2026-12-20","歴史・文化","公式日程","上野",""],
+["第51回 土日会展","国立新美術館","2026-12-09","2026-12-21","美術","公式日程","六本木",""],
+["第33回 雪舟国際美術協会展","国立新美術館","2026-12-09","2026-12-20","美術","公式日程","六本木",""],
+["第55回 全書芸展","国立新美術館","2026-12-10","2026-12-21","美術","公式日程","六本木",""],
+["POPEYE 50th Anniversary Exhibition","PARCO MUSEUM TOKYO","2026-11-20","2026-12-21","デザイン","公式日程","渋谷",""],
+["Queer Art Lessons クィアな生とアートの星座","PARCO MUSEUM TOKYO","2026-12-25","2027-02-01","現代美術","公式日程","渋谷",""],
+["髙石あかり 写真展「MELT IN AKARI TAKAISHI」","PARCO FACTORY","2026-12-04","2026-12-21","写真","公式日程","池袋",""],
+["英英紅綠 第51回 白日会選抜展","日本橋三越本店","2026-12-16","2026-12-21","美術","公式日程","日本橋","美術特選画廊"],
+["海田曲巷 傘寿 茶杓展","日本橋三越本店","2026-12-16","2026-12-21","工芸","公式日程","日本橋","美術特選画廊"],
+["EXPLORERS OF THE JAPANESE AVANT-GARDE","日本橋三越本店","2026-12-09","2026-12-21","現代美術","公式日程","日本橋","コンテンポラリーギャラリー"],
+["GO OGAWA EXHIBITION -Inseparable radiance-","日本橋三越本店","2026-12-09","2026-12-22","現代美術","公式日程","日本橋","アートフレーム＆ソリューションズ"],
+["ウィンタースペシャルセレクション Part1","日本橋三越本店","2026-12-09","2026-12-22","美術","公式日程","日本橋","美術サロン"],
+["楚楚 －ものいう花－","日本橋三越本店","2026-12-23","2026-12-28","美術","公式日程","日本橋","美術特選画廊"],
+["2026-2027 酒器展","日本橋三越本店","2026-12-23","2027-01-04","工芸","公式日程","日本橋","美術特選画廊"],
+["井坂健一郎展 風が変えたものたち","日本橋三越本店","2026-12-23","2027-01-04","現代美術","公式日程","日本橋","コンテンポラリーギャラリー"],
+["TENSHUDO 酒碗｜SHUWAN展","日本橋三越本店","2026-12-23","2026-12-29","工芸","公式日程","日本橋","アートスクエア"],
+["燗鍋・銚子展","日本橋三越本店","2026-12-23","2027-01-05","工芸","公式日程","日本橋","茶道具サロン"],
+["岡本肇作品展～東海道めぐりと吉祥の彩り～","日本橋三越本店","2026-12-23","2027-01-19","美術","公式日程","日本橋","アートフレーム＆ソリューションズ"],
+["横山大観展","日本橋三越本店","2026-12-30","2027-01-11","美術","公式日程","日本橋","美術特選画廊"],
+["新春を寿ぐ 吉祥展","日本橋三越本店","2026-12-30","2027-01-11","美術","公式日程","日本橋","美術特選画廊"],
+["宗像利訓展 ― 陶の流韻 ―","日本橋三越本店","2027-01-06","2027-01-11","工芸","公式日程","日本橋","美術特選画廊"]]
+const highlights={
+'国立新美術館':'波打つガラスの外壁と逆円すいの上に浮かぶカフェ',
+'21_21 DESIGN SIGHT':'折り紙のように折れ曲がる鋼板屋根と地下空間',
+'森美術館':'六本木ヒルズ森タワーの高層部にある展示空間',
+'角川武蔵野ミュージアム':'石材で覆われた多面体の外壁',
+'東京都庭園美術館':'旧朝香宮邸のアール・デコの室内装飾',
+'国立西洋美術館':'ル・コルビュジエの本館と吹き抜けの中央ホール',
+'東京国立博物館':'本館の瓦屋根と大階段、法隆寺宝物館の水盤',
+'東京都美術館':'前川國男による赤褐色の外壁と広場',
+'三菱一号館美術館':'赤レンガの復元建築と中庭',
+'東京ステーションギャラリー':'駅舎のレンガ壁を生かした展示室',
+'根津美術館':'竹に沿う長いアプローチと深い軒',
+'東京都現代美術館':'石と金属、ガラスが連なる大空間',
+'日本橋三越本店':'本館の中央ホールと吹き抜け',
+'港区立郷土歴史館':'旧公衆衛生院の中央ホールとアーチ',
+'渋谷区立松濤美術館':'中央の吹き抜けを横切る橋と噴水',
+'三鷹天命反転住宅':'起伏のある床と色鮮やかな立体の組み合わせ',
+'東京都指定有形文化財「百段階段」':'階段でつながる装飾豊かな木造の部屋',
+'東京都江戸東京博物館':'巨大な柱に支えられた高床の展示空間',
+'国立科学博物館':'日本館のドームとステンドグラス',
+'東京シティビュー':'森タワーの展望空間と大きなガラス面'
+}
+const feature=v=>highlights[Object.keys(highlights).find(k=>v.startsWith(k))]||''
+const sources={'日本橋三越本店':'www.mistore.jp/store/nihombashi/shops/art/art/schedule.html','国立新美術館':'nact.jp/exhibition_public/','PARCO MUSEUM TOKYO':'art.parco.jp/web/schedule/','PARCO FACTORY':'art.parco.jp/web/schedule/'}
+const locations={'東京国立博物館':'上野','国立科学博物館':'上野','国立西洋美術館':'上野','東京都美術館':'上野','東京都庭園美術館':'白金台','三菱一号館美術館':'丸の内','森美術館':'六本木','サントリー美術館':'六本木','東京都写真美術館':'恵比寿','府中市美術館':'府中','東京都現代美術館':'木場','根津美術館':'南青山','東京ステーションギャラリー':'丸の内','東京都江戸東京博物館':'両国','東京国立近代美術館':'竹橋','山種美術館':'広尾','八王子市夢美術館':'八王子','東京富士美術館':'八王子'}
+const summaries=[
+['歌川広重','街道や江戸の名所を描いた広重の版画から、風景を切り取る構図に注目。'],
+['マリメッコ','布いっぱいに広がる色と模様から、フィンランドのプリントデザインをたどる。'],
+['港区の洋風','港区に残る洋風建築から、地域の移り変わりを読み解く。'],
+['恐竜博','化石を手がかりに、恐竜の姿と生態を探る。'],
+['その服は','白と黒を軸に、衣服の形や素材の違いを見比べる。'],
+['画中画','絵の中に描き込まれた別の絵を探し、その役割を考える。'],
+['コッライーニ','イタリアの出版社を通して本の造形とデザインを楽しむ。'],
+['ファイナルファンタジー','ゲームシリーズの40年を振り返り、物語の世界に触れる。'],
+['生きものたちの性','生物の多様な性と繁殖の仕組みを探る。'],
+['茶杓展','茶の湯の小さな道具に表れる形や表情の違いを味わう。'],
+['花押づくし','署名の代わりに使われた花押の形を見比べる。'],
+['土日会展','土日会が開催する美術の公募展。'],
+['全書芸展','さまざまな書の表現に触れる公募展。'],
+['雪舟国際','雪舟国際美術協会による公募展。'],
+['Idemitsu','若手作家による美術の公募展。'],
+['東京都指定有形','文化財の室内装飾を鑑賞。'],
+['文化財建築特別公開','階段を上りながら、各部屋の天井画や彫刻を見比べる。'],
+['渡来人が','古墳時代の長野における馬と人の関わりを探る。'],
+['切子 KIRIKO','ガラスに刻まれた模様と光の反射を楽しむ。'],
+['鳥獣戯画','動物たちのしぐさを描き出す筆の動きに注目。'],
+['御舟','日本画家・速水御舟の表現の変化をたどる。'],
+['吉田璋也','民藝と暮らしの道具をデザインの視点で見つめる。'],
+['画コンテ','映画の場面が生まれる過程を絵から読み解く。'],
+['世界図','世界を一枚に描くための工夫を地図から探る。'],
+['銅版画家','銅版に刻まれた線と陰影の表現に注目。'],
+['養蚕機織','養蚕や機織りの様子を描いた屏風を鑑賞。'],
+['POPEYE','雑誌「POPEYE」の創刊から半世紀を振り返る。'],
+['舟越直木','彫刻家・舟越直木の作品に触れる。'],
+['防災専門','図書館に残る記録を通して災害の歴史を振り返る。'],
+['帆船が','切手の中に描かれた帆船をたどる。'],
+['田河水泡','漫画家として知られる田河水泡の版画に注目。'],
+['ティンガティンガ','色鮮やかなアフリカの絵画を原画で楽しむ。'],
+['庭園美術館',''],
+['ルノワ','印象派の画家ルノワールの作品を鑑賞。'],
+['燕三条','燕三条のものづくりをデザインの視点から紹介。'],
+['三鷹天命','身体の感覚を揺さぶる住宅建築を体験。'],
+['壁に描く','壁という大きな画面に絹谷幸二がどう向き合ったかを探る。'],
+['パッケー','身近な商品の包装から現代のデザインを読み解く。'],
+['オルセー','パリのオルセー美術館の所蔵品から、生きる歓びの表現をたどる。']]
+for(const [t,v,s,e,g,source,city,room] of batch){
+ const keywords='建築 写真 漫画 映画 版画 日本画 西洋画 陶芸 陶器 漆 絵本 浮世絵 デザイン 彫刻 工芸 印象派 ゲーム 個展 企画展 特別展 恐竜 書道 歴史 文学'.split(' ').filter(x=>t.includes(x)&&x!==g)
+ rows.push(['東京',v,t,t,s,e,sources[v]||'',g])
+ groups.push(g);cities.push(city||locations[v]||'');info.push(['','','',room]);tags.push(keywords.slice(0,3))
+ notes.push(summaries.find(([k])=>t.includes(k))?.[1]||room||'')
+}
+let cat='',quick='',lottery=[]
+const todayJST=(offset=0)=>new Date(Date.now()+32400000+86400000*offset).toISOString().slice(0,10)
+const added=i=>i<15?'2026-12-15':'2026-12-16'
+function pick(x=''){
+ quick=quick===x&&x!=='random'?'':x
+ if(x==='random'){
+ lottery=rows.map((_,i)=>i)
+ for(let j=lottery.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[lottery[j],lottery[k]]=[lottery[k],lottery[j]]}
+ }
+ render()
+}
 const categories=[...new Set(groups)]
 function chips(i){return '<span class="tags">'+[groups[i],...tags[i]].map(x=>'<span>'+x+'</span>').join('')+'</span>'}
 function settings(){
- show('<h2>表示列数</h2>'+[1,2,3].map(n=>'<button onclick="state.cols='+n+';save();render();dlg.close()">'+n+'列</button>').join(' ')+'<h2>非表示にするジャンル</h2><small>ホームとカレンダーに反映します。行きたい・訪問済みには残ります。</small>'+categories.map((g,i)=>'<label class="hideOpt"><input type="checkbox" '+((state.excluded||[]).includes(g)?'checked':'')+' onchange="exclude('+i+',this.checked)">'+g+'</label>').join('')+'<button onclick="state.excluded=[];save();render();settings()">すべて表示</button><p>展示会情報 v0.3.0</p><small>2026年12月15日時点の展示15件と建築物6件。建築画像は実物と異なる生成イメージです。設定と記録はこのブラウザに保存します。</small>')
+ show('<h2>表示列数</h2>'+[1,2,3].map(n=>'<button onclick="state.cols='+n+';save();render();dlg.close()">'+n+'列</button>').join(' ')+'<h2>非表示にするジャンル</h2><small>ホームとカレンダーに反映します。行きたい・訪問済みには残ります。</small>'+categories.map((g,i)=>'<label class="hideOpt"><input type="checkbox" '+((state.excluded||[]).includes(g)?'checked':'')+' onchange="exclude('+i+',this.checked)">'+g+'</label>').join('')+'<button onclick="state.excluded=[];save();render();settings()">すべて表示</button><p>展示会情報 v0.4.0</p><small>2026年12月16日時点の展示207件（東京200件・開催予定含む）と建築物6件。建築画像は実物と異なる生成イメージです。設定と記録はこのブラウザに保存します。</small>')
 }
 function exclude(i,on){const set=new Set(state.excluded||[]);if(on)set.add(categories[i]);else set.delete(categories[i]);state.excluded=[...set];save();render()}
 const cards=[]
-for(const i of [2,1,0,3,4,5,9,14,6,7,8,10,11,12,13]){
+for(const i of [2,1,0,3,4,5,9,14,6,7,8,10,11,12,13,...batch.map((_,i)=>i+15)]){
  const [a,v,t,l]=rows[i],b=document.createElement('button')
  const name=({0:'少女漫画・インフィニティ',1:'森万里子：燦燦',4:'八木一夫、その家族',6:'内間安瑆・俊子展',10:'大森礼二 作陶展',13:'あんスタ！舞台衣裳展（後期）'})[i]||l
  b.className='card'
- b.innerHTML='<strong>'+name+'</strong><span class="place">'+v+'<br>'+a+'・'+cities[i]+'</span><span class="desc">'+notes[i]+'</span>'+chips(i)
+ b.innerHTML='<strong>'+name+'</strong><span class="place">'+v+'<br>'+a+(cities[i]?'・'+cities[i]:'')+'</span><span class="desc">'+notes[i]+'</span>'+chips(i)+ '<small class="period">'+date(rows[i][4]).replaceAll('-','.')+' 〜 '+date(rows[i][5],true).replaceAll('-','.')+'</small>'+(feature(v)?'<small class="buildingHint">建築も見どころ</small>':'')
  b.onclick=()=>detail(i)
  cards[i]=b
  $('main').append(b)
@@ -96,12 +374,12 @@ function detail(i){
  const [a,v,t,l,s,e,u,g]=rows[i], [hours,closed,price,access]=info[i]
  const fields=[['時間',hours],['休み',closed],['料金',price],['会場',access]].filter(x=>x[1]).map(([k,x])=>'<dt>'+k+'</dt><dd>'+x+'</dd>').join('')
  const marks=[2,3].map(k=>'<button aria-pressed="'+(state[t]==k)+'" onclick="toggle('+i+','+k+')">'+(k==2?'行きたい':'訪問済み')+'</button>').join('')
- show('<small>'+a+'　/　'+groups[i]+'</small><h2>'+t+'</h2><div class="summary">'+notes[i]+'<br><br><div><strong>'+v+'</strong><br>'+date(s).replaceAll('-','.')+' 〜<br>'+date(e,true).replaceAll('-','.')+'</div></div>'+'<div class="marks">'+marks+'</div><dl>'+fields+'</dl>'+link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v+' '+a+(i===12?' 元麻布':'')),'地図で会場を見る','map')+official(i)+'<small>開館時間や料金の変更、最終入場は公式サイトでご確認ください。'+warn+'</small>')
+ show('<small>'+a+'　/　'+groups[i]+'</small><h2>'+t+'</h2><div class="summary">'+notes[i]+'<br><br><div><strong>'+v+'</strong><br>'+date(s).replaceAll('-','.')+' 〜<br>'+date(e,true).replaceAll('-','.')+'</div></div>'+(feature(v)?'<p>建築の見どころ<br>'+feature(v)+'</p>':'')+'<div class="marks">'+marks+'</div><dl>'+fields+'</dl>'+link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v+' '+a+(i===12?' 元麻布':'')),'地図で会場を見る','map')+official(i)+'<small>開館時間や料金の変更、最終入場は公式サイトでご確認ください。'+warn+'</small>')
 }
 function toggle(i,k){let t=rows[i][2];state[t]=state[t]==k?0:k;save();render();detail(i)}
 function filterBox(f){if(mode)return archFilter();let sel=(i,val)=>'<select>'+['',...new Set(i===7?[...categories,...tags.flat()]:rows.map(r=>r[i]))].map(x=>'<option value="'+x+'" '+(val==x?'selected':'')+'>'+(x||'すべて')+'</option>').join('')+'</select>';show('<h2>検索・絞り込み</h2><form>展覧会・会場名・タグ<input type=search placeholder="森美術館、工芸など">地域'+sel(0,area)+'ジャンル・タグ'+sel(7,genre)+'<button>この条件で表示</button> <button type=button onclick="clearFilters()">解除</button></form>');$('form input').value=q;$('form').onsubmit=e=>{e.preventDefault();let b=e.target.elements;q=b[0].value.trim().toLowerCase();area=b[1].value;genre=b[2].value;dlg.close();render();scrollTo(0,0)};if(f)$('form input').focus()}
-function clearFilters(){false;q=area=genre=day='';dlg.close();render()}
-function go(i){if(i==4){settings();return}if(i===1)mode=0;else if(mode===2)mode=1;tab=i;day='';render();scrollTo(0,0)}
+function clearFilters(){quick=cat=q=area=genre=day='';dlg.close();render()}
+function go(i){if(i==4){settings();return}if(i===1)mode=0;else if(mode===2)mode=1;tab=i;quick=day='';render();scrollTo(0,0)}
 const B=[
 ['ホキ美術館','千葉・千葉市緑区','片持ち 鋼板構造','日建設計','2010年8月','大林組','地上1階・地下2階','約30mの跳ね出し','1階の展示室は鋼板でできた筒状の構造です。下の壁が途切れてから先端まで約30m。展示室そのものが大きな梁として働きます。','www.hoki-museum.jp/about/',35.522,140.271],
 ['国立新美術館','東京・六本木','美術館 ガラス','黒川紀章・日本設計','2006年','','','波を描くガラスの壁','正面のガラス面を斜めから眺めると、縦材と水平のルーバーが波の形を浮かび上がらせます。','www.nact.jp/introduce/about.html',35.6653,139.7264],
@@ -115,7 +393,7 @@ function pic(i,big=false){
  const hero=big&&i===0,x=hero?633:18+305*(i%2),y=hero?100:194+324*Math.floor(i/2),w=hero?615:285,h=hero?358:177
  return '<span class="pic" style="aspect-ratio:'+w+'/'+h+';background-size:'+125400/w+'% auto;background-position:'+100*x/(1254-w)+'% '+100*y/(1254-h)+'%"><small>生成イメージ</small></span>'
 }
-function switchView(n){mode=n;tab=0;day='';render();scrollTo(0,0)}
+function switchView(n){mode=n;tab=0;quick=day='';render();scrollTo(0,0)}
 function archFilter(){
  show('<h2>建築物を探す</h2><form>建築名・地域・設計者<input type=search>構造・分類<select><option value="">すべて</option>'+[...new Set(B.flatMap(x=>x[2].split(' ')))].map(x=>'<option>'+x+'</option>').join('')+'</select><button>表示する</button><button type=button onclick="clearArch()">解除</button></form>')
  $('form input').value=aq;$('form select').value=bt
@@ -165,14 +443,14 @@ let lib
 async function drawMap(ids){
  const points=ids.map(i=>[B[i].slice(10),B[i][0],'building('+i+')',true])
  const coords=[[35.6653,139.7264],[35.6605,139.7292],[35.667,139.7304],[35.679,139.491],[35.608,140.124],[36.299,139.073],[35.87,139.644],[35.457,139.63],[36.366,140.469],[36.565,139.869],[35.685,139.773],[35.7977,139.5079],[35.652,139.727],[35.66,139.7],[35.667,139.7304]]
- if(!aq&&!bt)rows.forEach((r,i)=>{if(!(state.excluded||[]).includes(groups[i]))points.push([coords[i],r[2],'detail('+i+')',false])})
+ if(!aq&&!bt)rows.forEach((r,i)=>{const pos=coords[rows.findIndex(x=>x[1]===r[1])];if(pos&&!(state.excluded||[]).includes(groups[i]))points.push([pos,r[2],'detail('+i+')',false])})
  const spots=new Map()
  for(const [p,n,fn,b] of points){
  if(!spots.has(String(p)))spots.set(String(p),{p,b,html:''})
  spots.get(String(p)).html+='<button class="spot" onclick="'+fn+'">'+(b?'建築':'展示')+' ｜ '+n+'</button>'
  }
  $('#spots').innerHTML=[...spots.values()].map(x=>x.html).join('')||'該当なし'
- $('#legend').textContent='緑：建築物（展示併設含む）　橙：展示会 ／ 位置は目安'
+ $('#legend').textContent='緑：建築物（展示併設含む）　橙：展示会 ／ 座標登録済みのみ・位置は目安'
  try{
  if(!lib)lib=new Promise((ok,no)=>{let script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.onload=ok;script.onerror=no;document.head.append(script)})
  await lib
@@ -188,17 +466,36 @@ if([1,2,3].includes(+state.cols))for(let k of ['--cols','--wide'])document.body.
 nav.innerHTML=['ホーム','カレンダー','行きたい','訪問済み','設定'].map((x,i)=>'<button class="'+(tab==i?'on':'')+'" onclick="go('+i+')">'+x+'</button>').join('')
 $('#switch').innerHTML=['展示会','建築物','地図'].map((x,i)=>'<button aria-selected="'+(mode===i)+'" onclick="switchView('+i+')">'+x+'</button>').join('')
  $('main').hidden=mode!==0;$('#arch').hidden=mode!==1;$('#atlas').hidden=mode!==2;$('#empty').hidden=true
+ const panel=$('#quick')
+ panel.hidden=!!mode
  if(mode)return arch()
-let list=rows.filter(([a,v,t,l,s,e,u,g],i)=>{
- const k=state[t], card=cards[i]
- card.hidden=Boolean(tab<2&&(state.excluded||[]).includes(groups[i])||tab>1&&tab!=k||area&&area!=a||genre&&genre!==groups[i]&&!tags[i].includes(genre)||q&&!(a+v+t+g+groups[i]+tags[i].join(" ")+cities[i]+notes[i]).toLowerCase().includes(q)||day&&(date(s)>day||date(e,true)<day))
-
-
- return !card.hidden
-})
-bar.innerHTML=(tab<2&&state.excluded?.length?'<button onclick="settings()">非表示 '+state.excluded.length+'ジャンル</button>':'')+(tab==1?'<input aria-label="会期で絞り込み" type=date value="'+day+'" onchange="day=this.value;render()"><small>会期内（休館日を含む）</small>':'')+(area||genre||q?'<button onclick="clearFilters()">絞り込み解除 ×</button>':'')+(tab||area||genre||q?list.length+'件':'')
+ const now=todayJST(),week=todayJST(7),recent=todayJST(-6)
+ const labels={soon:'終了まで7日以内',new:'新着',random:quick==='random'?'もう一度抽選':'ランダム10件',arch:'建築も見どころ'}
+ const tips={soon:'本日終了を含む、会期中の展示を終了日順に表示',new:'今日を含む直近7日間に追加した展示（開催予定含む）',random:'会期中・未訪問から最大10件を抽選',arch:'建物にも見どころがある会場。詳細で建築の特徴を確認できます。'}
+ panel.innerHTML='<select aria-label="カテゴリ" onchange="cat=this.value;render()">'+['',...categories].map(x=>'<option '+(x===cat?'selected':'')+' value="'+x+'">'+(x||'すべてのカテゴリ')+'</option>').join('')+'</select>'+(tab===0?'<div class="tools">'+Object.keys(labels).map(x=>'<button aria-pressed="'+(quick===x)+'" onclick="pick(this.value)" value="'+x+'">'+labels[x]+'</button>').join('')+'</div><small>'+(tips[quick]||'開催中・開催予定　／　会期には休館日を含みます')+'</small>':'')
+ const start=i=>date(rows[i][4]),end=i=>date(rows[i][5],true)
+ let list=(quick==='random'?lottery:rows.map((_,i)=>i)).filter(i=>{
+ const [a,v,t,l,s,e,u,g]=rows[i],k=state[t]
+ if(tab<2&&(state.excluded||[]).includes(groups[i])||tab>1&&tab!=k||area&&area!=a||cat&&cat!==groups[i]&&!(cat==='建築'&&tags[i].includes(cat))||genre&&genre!==groups[i]&&!tags[i].includes(genre)||q&&!(a+v+t+g+groups[i]+tags[i].join(" ")+cities[i]+notes[i]+feature(v)).toLowerCase().includes(q)||day&&(start(i)>day||end(i)<day))return false
+ if(tab!==0)return true
+ if(end(i)<now)return false
+ if(quick==='soon')return start(i)<=now&&end(i)<=week
+ if(quick==='new')return added(i)>=recent&&added(i)<=now
+ if(quick==='random')return start(i)<=now&&k!==3
+ if(quick==='arch')return !!feature(v)
+ return true
+ })
+ if(quick==='random')list=list.slice(0,10)
+ else list.sort((i,j)=>(quick==='new'?added(j).localeCompare(added(i)):0)||(start(i)>now)-(start(j)>now)||(start(i)>now?start(i).localeCompare(start(j)):quick==='soon'?end(i).localeCompare(end(j)):0))
+ const main=$('main')
+ main.replaceChildren(...list.map(i=>{
+ const badge=cards[i].querySelector('.period')
+ if(badge)badge.textContent=(quick==='new'?added(i).slice(5).replace('-','/')+' 追加　':'')+(start(i)>now?'開催予定　':end(i)===now?'本日終了　':end(i)<now?'終了　':'')+start(i).replaceAll('-','.')+' 〜 '+end(i).replaceAll('-','.')
+ return cards[i]
+ }))
+bar.innerHTML=(tab<2&&state.excluded?.length?'<button onclick="settings()">非表示 '+state.excluded.length+'ジャンル</button>':'')+(tab==1?'<input aria-label="会期で絞り込み" type=date value="'+day+'" onchange="day=this.value;render()"><small>会期内（休館日を含む）</small>':'')+(cat||quick||area||genre||q||day?'<button onclick="clearFilters()">絞り込み解除 ×</button>':'')+list.length+'件'
 $('#empty').hidden=list.length>0
-$('#empty').textContent=tab>1&&!area&&!genre&&!q?'気になる展示をホームから登録できます。':'条件に合う展示がありません。'
+$('#empty').textContent=tab>1&&!cat&&!area&&!genre&&!q?'気になる展示をホームから登録できます。':'条件に合う展示がありません。'
 }
 render()
 </script></html>
