@@ -1,5 +1,5 @@
 {
-  "name":"展示会情報", "short_name":"展示会情報", "lang":"ja",
+  "name":"ARTLAS", "short_name":"ARTLAS", "lang":"ja",
   "id":"./", "start_url":"./", "scope":"./", "display":"standalone",
   "background_color":"#000000","theme_color":"#000000",
   "icons":[
